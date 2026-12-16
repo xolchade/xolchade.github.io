@@ -70,7 +70,7 @@ const NO3=['Чт','Пт','Сб'];               // 3 касание на лин�
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const CODES=['У','В','ПД','Н','Отсып','-','Адм','Отс'];
+const CODES=['У','В','ПД','Н','Отсып','-','Адм','Отс','Р'];
 const GRADES=['Специалист','Мл. специалист','Ведущий специалист','Стажёр'];
 const TOUCH=['1к','2к','3к','другое'];
 const pad=n=>String(n).padStart(2,'0');
@@ -250,7 +250,7 @@ const html=htm.bind(h);
 const I=window.LucideReact||{};
 const Ic=({n,s=18,c=''})=>I[n]?h(I[n],{size:s,strokeWidth:1.75,className:c,'aria-hidden':true}):null;
 const short=n=>{const p=String(n||'').split(' ');return p.length>1?p[0]+' '+p[1][0]+'.':n};
-const CODE={'У':['утро 8–17','bg-sky-400/15 text-sky-200 ring-sky-400/30'],'В':['вечер 13–22','bg-indigo-400/20 text-indigo-200 ring-indigo-400/30'],'ПД':['полный день 8–20','bg-teal-400/20 text-teal-100 ring-teal-300/40'],'Н':['ночь 22–08','bg-[#00A3FF]/25 text-white ring-[#00A3FF]/60'],'Отсып':['отсыпной','bg-slate-400/10 text-slate-400 ring-slate-400/15'],'-':['выходной','bg-slate-400/5 text-slate-500 ring-slate-400/10'],'Адм':['админ. день','bg-amber-400/20 text-amber-200 ring-amber-400/40'],'Отс':['отпуск, больничный','bg-rose-400/15 text-rose-200 ring-rose-400/30'],'':['не заполнено','bg-transparent text-slate-600 ring-slate-500/15']};
+const CODE={'У':['утро 8–17','bg-sky-400/15 text-sky-200 ring-sky-400/30'],'В':['вечер 13–22','bg-indigo-400/20 text-indigo-200 ring-indigo-400/30'],'ПД':['полный день 8–20','bg-teal-400/20 text-teal-100 ring-teal-300/40'],'Н':['ночь 22–08','bg-[#00A3FF]/25 text-white ring-[#00A3FF]/60'],'Отсып':['отсыпной','bg-slate-400/10 text-slate-400 ring-slate-400/15'],'-':['выходной','bg-slate-400/5 text-slate-500 ring-slate-400/10'],'Адм':['админ. день','bg-amber-400/20 text-amber-200 ring-amber-400/40'],'Отс':['отпуск, больничный','bg-rose-400/15 text-rose-200 ring-rose-400/30'],'Р':['рабочий день (старый график, до 09.12)','bg-slate-300/10 text-slate-200 ring-slate-300/25'],'':['не заполнено','bg-transparent text-slate-600 ring-slate-500/15']};
 const btn='inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl transition-colors';
 const btnMain=btn+' bg-[#00A3FF] hover:bg-[#38BDF8] text-white font-semibold glow';
 const btnGlass=btn+' glass hover:border-sky-400/60 text-white';
@@ -418,7 +418,7 @@ function Work(){
  const rows=[];
  teamsSorted().forEach(tm=>{const list=peopleOf(tm.id);
   rows.push(html`<tr key=${'g'+tm.id}><td colSpan=${cols} className="sticky left-0 px-3 pt-4 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">${tm.name} · ${tm.lead}${list.length?'':' — пока никого'}</td></tr>`);
-  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н'].includes(c)).length,nn=v.filter(c=>c==='Н').length;
+  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,nn=v.filter(c=>c==='Н').length;
    rows.push(html`<tr key=${p.id} className="group">
     <td className="sticky left-0 z-10 bg-[#0b1222] group-hover:bg-[#0f1a30] px-3 py-1 whitespace-nowrap border-b border-sky-400/10"><span className="block text-[14px] text-white">${p.n}${onLine(p)?'':html` <span className="text-[11px] text-amber-300/90">· не на линии</span>`}</span><span className="block text-[11px] text-[#8A9AB5]">${p.g}</span></td>
     ${vis.map(d=>{const c=s[d]||'';return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/10':'')}>
