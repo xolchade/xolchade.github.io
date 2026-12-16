@@ -32,12 +32,12 @@ select{color-scheme:dark}
 #bg .sky{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 30%,rgba(0,163,255,.16),transparent 70%),radial-gradient(40% 30% at 85% 10%,rgba(56,189,248,.10),transparent 70%)}
 #bg svg{position:absolute;inset:0;width:100%;height:60%;transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*8px));transition:transform .6s cubic-bezier(.2,.7,.2,1);opacity:.55}
 #root{position:relative;z-index:1}
-.org ul{display:flex;justify-content:center;position:relative;padding:32px 0 0;margin:0}
+.org ul{display:flex;justify-content:center;position:relative;padding:28px 0 0;margin:0}
 .org>ul{padding-top:0;width:max-content;min-width:100%}
 .org li{flex-shrink:0}
-.org li{list-style:none;position:relative;display:flex;flex-direction:column;align-items:center;padding:32px 6px 0}
+.org li{list-style:none;position:relative;display:flex;flex-direction:column;align-items:center;padding:28px 4px 0}
 .org>ul>li{padding-top:0}
-.org li::before,.org li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:32px;border-top:1px solid rgba(56,189,248,.35)}
+.org li::before,.org li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:28px;border-top:1px solid rgba(56,189,248,.35)}
 .org li::after{right:auto;left:50%;border-left:1px solid rgba(56,189,248,.35)}
 .org>ul>li::before,.org>ul>li::after{display:none}
 .org li:only-child::before{display:none}
@@ -45,7 +45,7 @@ select{color-scheme:dark}
 .org li:first-child::before,.org li:last-child::after{border:0 none}
 .org li:last-child::before{border-right:1px solid rgba(56,189,248,.35);border-radius:0 10px 0 0}
 .org li:first-child::after{border-radius:10px 0 0 0}
-.org ul ul::before,.org li>ul::before{content:'';position:absolute;top:0;left:50%;height:32px;border-left:1px solid rgba(56,189,248,.35)}
+.org ul ul::before,.org li>ul::before{content:'';position:absolute;top:0;left:50%;height:28px;border-left:1px solid rgba(56,189,248,.35)}
 .org li:only-child::after{width:0}
 .org-stack{display:flex;flex-direction:column;align-items:center;gap:10px}
 .org-stack>*{position:relative}
@@ -615,20 +615,20 @@ function Team(){
  const acts=items=>ed?html`<div className="flex justify-center gap-0.5 mt-1.5 -mb-1">${items.map(([icon,lab,fn])=>html`<button key=${lab} onClick=${fn} title=${lab} aria-label=${lab} className=${ORG_BTN}><${Ic} n=${icon} s=${15}/></button>`)}</div>`:null;
  const grip=ed?html`<span className="absolute top-2 right-1.5 text-sky-300/35" aria-hidden="true"><${Ic} n="GripVertical" s=${14}/></span>`:null;
  const personCard=p=>{const x=dnd('person',p.id);const sp=spec(p);const ws=p.ws!==false;
-  return html`<div key=${'c'+p.id} ...${x.props} className=${'relative w-[160px] rounded-xl border px-2.5 py-2 text-center transition-all duration-150 '+(sp?'bg-slate-900 border-sky-400/40':'bg-[#0a1120] border-sky-400/20')+(ws?'':' border-dashed')+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
+  return html`<div key=${'c'+p.id} ...${x.props} className=${'relative w-[144px] rounded-xl border px-2 py-2 text-center transition-all duration-150 '+(sp?'bg-slate-900 border-sky-400/40':'bg-[#0a1120] border-sky-400/20')+(ws?'':' border-dashed')+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
     ${grip}
-    <div className="text-[13.5px] font-medium text-white leading-snug">${p.n}</div>
+    <div className="text-[13px] font-medium text-white leading-snug">${p.n}</div>
     <div className=${'text-[11.5px] '+(sp?'text-sky-300/90':'text-[#8A9AB5]')}>${p.g}</div>
     ${!ws||!onLine(p)||p.no8?html`<div className="flex flex-wrap justify-center gap-1 mt-1">${!ws?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-slate-400/10 text-slate-300 ring-1 ring-slate-400/25">не в графике</span>`:!onLine(p)?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-amber-400/15 text-amber-200 ring-1 ring-amber-400/30">не на линии</span>`:null}${ws&&p.no8?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-slate-400/10 text-slate-300 ring-1 ring-slate-400/25">не на 8:00</span>`:null}</div>`:null}
     ${acts([['Pencil','Изменить',()=>setDlg({kind:'person',id:p.id})],['UserPlus','Добавить подчинённого',()=>setDlg({kind:'newPerson',team:p.team,mgr:p.id})]])}
    </div>`};
- // под ВС каждый сотрудник — своя ветка; под сотрудником несколько подчинённых без своих подчинённых — столбиком
+ // каждый подчинённый — отдельная ветка (под ВС спецы, под спецом его МС)
  const branch=(people,teams,stack)=>{const br=stack?people.filter(p=>subsOf(p).length):people,lv=stack?people.filter(p=>!subsOf(p).length):[];
   const items=[...br.map(personLi),...teams.map(teamLi)];
   if(lv.length===1)items.push(personLi(lv[0]));
   else if(lv.length>1)items.push(html`<li key=${'st'+lv[0].id}><div className="org-stack">${lv.map(personCard)}</div></li>`);
   return items.length?html`<ul>${items}</ul>`:null};
- const personLi=p=>html`<li key=${p.id}>${personCard(p)}${branch(subsOf(p),[],true)}</li>`;
+ const personLi=p=>html`<li key=${p.id}>${personCard(p)}${branch(subsOf(p),[],false)}</li>`;
  const teamLi=t=>{const x=dnd('team',t.id);const top=topOf(t.id);const ch=kids(t.id);const n=S.people.filter(p=>p.team===t.id).length;
   return html`<li key=${t.id}>
    <div ...${x.props} className=${'relative w-[190px] glass rounded-2xl px-3 py-3 text-center transition-all duration-150'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
@@ -638,7 +638,7 @@ function Team(){
     <div className="text-[12px] text-sky-200/80 leading-snug">${t.name}</div>
     ${acts([['Pencil','Изменить ветку',()=>setDlg({kind:'team',id:t.id})],['UserPlus','Добавить сотрудника',()=>setDlg({kind:'newPerson',team:t.id})],['FolderPlus','Добавить вложенную ветку',()=>setDlg({kind:'newTeam',parent:t.id})]])}
    </div>
-   ${top.length||ch.length?branch(top,ch,false):ed?html`<ul><li><button onClick=${()=>setDlg({kind:'newPerson',team:t.id})} className="w-[160px] min-h-[44px] rounded-xl border border-dashed border-sky-400/30 text-[13px] text-sky-200/80 hover:text-white hover:border-sky-400/60">+ Сотрудник</button></li></ul>`:null}
+   ${top.length||ch.length?branch(top,ch,false):ed?html`<ul><li><button onClick=${()=>setDlg({kind:'newPerson',team:t.id})} className="w-[144px] min-h-[44px] rounded-xl border border-dashed border-sky-400/30 text-[13px] text-sky-200/80 hover:text-white hover:border-sky-400/60">+ Сотрудник</button></li></ul>`:null}
   </li>`};
  const rx=dnd('root','root');const all=[...kids(''),...S.teams.filter(t=>t.parent&&!S.teams.some(u=>u.id===t.parent))];
  const zb=(icon,lab,fn,act)=>html`<button onClick=${fn} title=${lab} aria-label=${lab} className=${'grid place-items-center w-9 h-9 rounded-lg transition-colors '+(act?'bg-[#00A3FF]/20 text-white':'text-sky-200/80 hover:text-white hover:bg-sky-400/10')}><${Ic} n=${icon} s=${17}/></button>`;
