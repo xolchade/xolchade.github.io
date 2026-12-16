@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>График ОП АП</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style>
+:root{color-scheme:dark;--bg:#060913;--glass:rgba(15,23,42,.65);--edge:rgba(56,189,248,.2);--cy:#00A3FF;--sky:#38BDF8;--ink:#E6EDF7;--mute:#8A9AB5;--amb:#F5B544;--em:#34D399;--bad:#FB7185}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 50px -20px rgba(0,0,0,.7),0 0 0 1px rgba(0,163,255,.03)}
+.glow{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 24px -6px rgba(0,163,255,.55)}
+select{color-scheme:dark}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.25);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:900px}
+#bg .plane{position:absolute;left:-50%;right:-50%;top:38%;height:140%;transform-origin:50% 0;transform:rotateX(72deg) rotateZ(calc(var(--mx,0)*4deg)) translateX(calc(var(--mx,0)*-30px));background-image:linear-gradient(rgba(56,189,248,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.22) 1px,transparent 1px);background-size:64px 64px;animation:drift 18s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 55%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 55%,transparent);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes drift{to{background-position:0 64px,0 0}}
+#bg .sky{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 30%,rgba(0,163,255,.16),transparent 70%),radial-gradient(40% 30% at 85% 10%,rgba(56,189,248,.10),transparent 70%)}
+#bg svg{position:absolute;inset:0;width:100%;height:60%;transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*8px));transition:transform .6s cubic-bezier(.2,.7,.2,1);opacity:.55}
+#root{position:relative;z-index:1}
+.boot{max-width:1280px;margin:0 auto;padding:40px 20px;color:var(--mute)}
+.boot h1{color:var(--ink);font-size:40px;margin:0 0 6px;letter-spacing:-.02em}
+</style>
+<div id="bg" aria-hidden="true">
+ <div class="sky"></div>
+ <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
+  <g stroke="rgba(56,189,248,.35)" stroke-width="1" fill="none">
+   <path d="M90 120 L260 70 L420 150 L600 90 L780 160 L960 80 L1110 140"/>
+   <path d="M260 70 L300 240 L420 150 M600 90 L640 260 L780 160 M960 80 L940 250 L1110 140"/>
+   <path d="M300 240 L470 300 L640 260 L820 320 L940 250"/>
+   <path d="M150 300 L300 240 M470 300 L520 420 M820 320 L880 430"/>
+  </g>
+  <g fill="#38BDF8">
+   <circle cx="90" cy="120" r="2.5"/><circle cx="260" cy="70" r="3"/><circle cx="420" cy="150" r="2.5"/><circle cx="600" cy="90" r="3.5"/><circle cx="780" cy="160" r="2.5"/><circle cx="960" cy="80" r="3"/><circle cx="1110" cy="140" r="2.5"/><circle cx="300" cy="240" r="2.5"/><circle cx="640" cy="260" r="3"/><circle cx="940" cy="250" r="2.5"/><circle cx="470" cy="300" r="2"/><circle cx="820" cy="320" r="2"/><circle cx="150" cy="300" r="2"/><circle cx="520" cy="420" r="2"/><circle cx="880" cy="430" r="2"/>
+  </g>
+ </svg>
+ <div class="plane"></div>
+</div>
+
+<div id="root"><div class="boot"><h1>График ОП АП</h1>Смены и горячая линия. Загружаю…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>window.react=window.React</script>
+<script src="https://unpkg.com/lucide-react@0.468.0/dist/umd/lucide-react.min.js"></script>
+<script>
+{
+// ================= модель =================
+// teams: {id,o,name,lead,touch}  people: {id,o,n,g,team,hl,no8}
+// sh/<YYYY-MM>_<pid>: {m,p,s:{день:код}}  line/<YYYY-MM-DD>: {mon,d,b:[pid×14],am,pm}
+const H=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+const NO3=['Чт','Пт','Сб'];               // 3 касание на линию в эти дни не ставим
+const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const CODES=['У','В','ПД','Н','Отсып','-','Адм','Отс'];
+const GRADES=['Специалист','Мл. специалист','Ведущий специалист','Стажёр'];
+const TOUCH=['1к','2к','3к','другое'];
+const pad=n=>String(n).padStart(2,'0');
+const td=new Date();const TODAY_M=`${td.getFullYear()}-${pad(td.getMonth()+1)}`;const TODAY_D=td.getDate();
+
+const S={month:TODAY_M,teams:[],people:[],sh:{},line:{}};
+const st={db:null,canEdit:false,live:false,undo:null,note:'',toast:'',listeners:new Set(),pending:false};
+function emit(){const a=document.activeElement;if(a&&(a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type==='text'))&&st.busyFocus){st.pending=true;return}st.listeners.forEach(f=>f())}
+document.addEventListener('focusout',()=>{if(st.pending){st.pending=false;setTimeout(()=>st.listeners.forEach(f=>f()),0)}});
+
+const ym=m=>m.split('-').map(Number);
+const nDays=m=>{const[y,mo]=ym(m);return new Date(y,mo,0).getDate()};
+const days=()=>Array.from({length:nDays(S.month)},(_,i)=>i+1);
+const wdOf=d=>{const[y,mo]=ym(S.month);return WD[new Date(y,mo-1,d).getDay()]};
+const isPast=d=>S.month<TODAY_M||(S.month===TODAY_M&&d<TODAY_D);
+const isToday=d=>S.month===TODAY_M&&d===TODAY_D;
+const mLabel=m=>{const[y,mo]=ym(m);return MONTHS[mo-1]+' '+y};
+const dLabel=d=>{const[,mo]=ym(S.month);return `${wdOf(d).toLowerCase()} ${d} ${MONG[mo-1]}`};
+const shiftM=(m,k)=>{const[y,mo]=ym(m);const x=new Date(y,mo-1+k,1);return `${x.getFullYear()}-${pad(x.getMonth()+1)}`};
+
+const teamsSorted=()=>[...S.teams].sort((a,b)=>a.o-b.o);
+const teamOf=p=>S.teams.find(t=>t.id===p.team);
+const peopleOf=tid=>S.people.filter(p=>p.team===tid).sort((a,b)=>a.o-b.o);
+const roster=()=>teamsSorted().flatMap(t=>peopleOf(t.id)).concat(S.people.filter(p=>!teamOf(p)));
+const P=id=>S.people.find(p=>p.id===id);
+const nm=id=>P(id)?.n||'';
+const code=(pid,d)=>(S.sh[pid]&&S.sh[pid][d])||'';
+const onShift=(c,h)=>c==='У'?h>=8&&h<=16:c==='В'?h>=13&&h<=21:c==='ПД'?h>=8&&h<=19:false;
+const is3=p=>teamOf(p)?.touch==='3к';
+const ok3=(p,d)=>!(is3(p)&&NO3.includes(wdOf(d)));
+const spec=p=>p&&p.g==='Специалист';
+const onLine=p=>p&&p.hl!==false;
+const elig=(p,d,h)=>onLine(p)&&onShift(code(p.id,d),h)&&ok3(p,d)&&!(h===8&&p.no8);
+const blank=()=>({b:H.map(()=>''),am:'',pm:''});
+const line=d=>S.line[d]||(S.line[d]=blank());
+const nightOf=d=>S.people.find(p=>code(p.id,d)==='Н');
+const amOk=(p,d)=>spec(p)&&onLine(p)&&ok3(p,d)&&['У','ПД'].includes(code(p.id,d));
+const pmOk=(p,d)=>spec(p)&&onLine(p)&&ok3(p,d)&&code(p.id,d)==='В';
+
+function issues(d){
+ const r=line(d),out=[],cnt={};
+ r.b.forEach(id=>{if(id)cnt[id]=(cnt[id]||0)+1});
+ r.b.forEach((id,i)=>{const h=H[i],p=P(id),w=[];
+  if(!id)w.push('нет дежурного');
+  else if(!p)w.push('сотрудника нет в составе');
+  else{const c=code(id,d);
+   if(!onLine(p))w.push('не участвует в линии');
+   if(!onShift(c,h))w.push(c?`в этот час не на смене (${c})`:'в этот день не работает');
+   if(!ok3(p,d))w.push('3 касание в чт, пт и сб не ставим');
+   if(h===8&&p.no8)w.push('не ставим на 8:00');
+   if(cnt[id]>2)w.push('больше 2 часов за день');
+   if(r.b[i-1]===id)w.push('два часа подряд');}
+  if(w.length)out.push({i,h,id,w});
+ });
+ if(!r.pm)out.push({role:'pm',w:['нет ответственного за день']});
+ else{const p=P(r.pm),w=[];if(!pmOk(p,d))w.push(spec(p)?'должен быть на вечерней смене':'должен быть специалист на вечерней смене');if(r.b[13]!==r.pm)w.push('закрывает 21:00–22:00');if(w.length)out.push({role:'pm',w})}
+ if(!r.am)out.push({role:'am',w:['нет отвечающего за смену 8–15']});
+ else{const p=P(r.am),w=[];const any=S.people.some(x=>amOk(x,d));if(!amOk(p,d))w.push(any?'должен быть специалист на утренней смене':'специалистов утром нет, стоит не специалист');if(r.b[6]!==r.am)w.push('дежурит 14:00–15:00');if(w.length)out.push({role:'am',w})}
+ return out;
+}
+function totals(skip){const t={},rc={};S.people.forEach(p=>{t[p.id]=0;rc[p.id]=0});
+ for(const d of days()){if(d===skip)continue;const r=S.line[d];if(!r)continue;r.b.forEach(id=>{if(id in t)t[id]++});if(r.pm in rc)rc[r.pm]++;if(r.am in rc)rc[r.am]++}
+ return{t,rc}}
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
+
+// Подбор дежурных на день. keep=true — оставить всё, что не нарушает правил.
+function solve(d,keep){
+ const old=JSON.stringify(line(d));const r=keep?JSON.parse(old):blank();
+ const {t,rc}=totals(d);const ppl=S.people.filter(onLine);
+ const by=(a,b)=>{for(let i=0;i<a.k.length;i++)if(a.k[i]!==b.k[i])return a.k[i]-b.k[i];return 0};
+ const pick=(list,f)=>list.map(p=>({p,k:[f(p),t[p.id],hash(p.id+d)]})).sort(by)[0]?.p.id||'';
+ if(!keep||!pmOk(P(r.pm),d))r.pm=pick(ppl.filter(p=>pmOk(p,d)),p=>rc[p.id]);
+ if(!keep||!amOk(P(r.am),d)){r.am=pick(ppl.filter(p=>amOk(p,d)),p=>rc[p.id]);if(!r.am)r.am=pick(ppl.filter(p=>['У','ПД'].includes(code(p.id,d))&&ok3(p,d)),p=>rc[p.id])}
+ if(keep)r.b=r.b.map((id,i)=>{const p=P(id);return p&&elig(p,d,H[i])?id:''});
+ if(r.pm)r.b[13]=r.pm;
+ if(r.am)r.b[6]=r.am;
+ const fixed=new Set([6,13]);
+ const c0={};fixed.forEach(i=>{const n=r.b[i];if(n)c0[n]=(c0[n]||0)+1});
+ r.b.forEach((n,i)=>{if(!n||fixed.has(i))return;if((c0[n]||0)>=2||r.b[i-1]===n||r.b[i+1]===n){r.b[i]='';return}c0[n]=(c0[n]||0)+1});
+ const cnt={};r.b.forEach(n=>{if(n)cnt[n]=(cnt[n]||0)+1});
+ let order=H.map((h,i)=>i).filter(i=>!r.b[i]).sort((a,b)=>ppl.filter(p=>elig(p,d,H[a])).length-ppl.filter(p=>elig(p,d,H[b])).length);
+ const cand=i=>ppl.filter(p=>elig(p,d,H[i])&&(cnt[p.id]||0)<2&&r.b[i-1]!==p.id&&r.b[i+1]!==p.id);
+ for(const i of order){const n=pick(cand(i),p=>cnt[p.id]||0);if(n){r.b[i]=n;cnt[n]=(cnt[n]||0)+1;t[n]++}}
+ if(order.some(i=>!r.b[i])){ // перебор, если жадный подбор оставил дыру
+  const save=[...r.b];order.forEach(i=>{if(r.b[i]){cnt[r.b[i]]--;t[r.b[i]]--;r.b[i]=''}});
+  let steps=0;const cs=i=>cand(i).sort((a,b)=>(cnt[a.id]||0)-(cnt[b.id]||0)||t[a.id]-t[b.id]);
+  const go=()=>{if(++steps>50000)return false;const left=order.filter(i=>!r.b[i]);if(!left.length)return true;
+   let best=null,bc=null;for(const i of left){const c=cs(i);if(!best||c.length<bc.length){best=i;bc=c}if(!c.length)return false}
+   for(const p of bc){r.b[best]=p.id;cnt[p.id]=(cnt[p.id]||0)+1;t[p.id]++;if(go())return true;r.b[best]='';cnt[p.id]--;t[p.id]--}return false};
+  if(!go()){order=[];H.forEach((h,i)=>{if(!fixed.has(i)){if(r.b[i]){cnt[r.b[i]]--;t[r.b[i]]--}r.b[i]='';order.push(i)}});steps=0;if(!go())r.b=save}
+ }
+ const o=JSON.parse(old);const n=r.b.filter((x,i)=>x!==o.b[i]).length;
+ if(JSON.stringify(r)!==old){S.line[d]=r;saveLine(d)}
+ return n;
+}
+
+// ================= хранение =================
+const guard=async f=>{if(!st.db||!st.live)return;try{await f()}catch(e){toast('Не сохранилось: нет прав на изменение или нет связи')}};
+const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm}))};
+const saveShift=pid=>{const m=S.month,s={...(S.sh[pid]||{})};return guard(()=>st.db.doc(`sh/${m}_${pid}`).set({m,p:pid,s}))};
+const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,hl:p.hl!==false,no8:!!p.no8}));
+const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead,touch:t.touch}));
+const delDoc=path=>guard(()=>st.db.doc(path).delete());
+const newId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+function snapUndo(label){st.undo={label,m:S.month,line:JSON.stringify(S.line),sh:JSON.stringify(S.sh)}}
+function doUndo(){const u=st.undo;if(!u||u.m!==S.month)return;const L=JSON.parse(u.line),SH=JSON.parse(u.sh);
+ for(const d of days()){if(JSON.stringify(S.line[d]||null)!==JSON.stringify(L[d]||null)){S.line[d]=L[d]||blank();saveLine(d)}}
+ for(const pid of new Set([...Object.keys(SH),...Object.keys(S.sh)])){if(JSON.stringify(S.sh[pid]||{})!==JSON.stringify(SH[pid]||{})){S.sh[pid]=SH[pid]||{};saveShift(pid)}}
+ st.undo=null;toast('Отменено: '+u.label);emit()}
+let toastT;function toast(m){st.toast=m;st.listeners.forEach(f=>f());clearTimeout(toastT);toastT=setTimeout(()=>{st.toast='';st.listeners.forEach(f=>f())},3600)}
+
+// ---- загрузка ----
+function demo(){S.sh={};S.line={}}
+let unsub=[];
+function subscribeMonth(){
+ unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];
+ if(!st.db){demo();emit();return}
+ const m=S.month;S.sh={};S.line={};emit();
+ unsub.push(st.db.collection('sh').where('m','==',m).onSnapshot(q=>{if(m!==S.month)return;const o={};q.docs.forEach(x=>{const v=x.data();o[v.p]={...v.s}});S.sh=o;emit()},()=>toast('Не удалось прочитать смены')));
+ unsub.push(st.db.collection('line').where('mon','==',m).onSnapshot(q=>{if(m!==S.month)return;const o={};q.docs.forEach(x=>{const v=x.data();o[v.d]={b:[...v.b],am:v.am,pm:v.pm}});S.line=o;emit()},()=>toast('Не удалось прочитать линию')));
+}
+// ---- Supabase: вход, роли, данные ----
+const CFG=window.GRAFIK||{};
+const sb=(CFG.url&&CFG.key&&window.supabase)?supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+st.auth=sb?'wait':'nocfg';
+// таблица docs(coll,id,data): тот же интерфейс, что был у базы артефакта
+function makeDb(){
+ const watchers=new Set();
+ sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
+  const c=(pl.new&&pl.new.coll)||(pl.old&&pl.old.coll);watchers.forEach(w=>{if(!c||w.coll===c)w.kick()})
+ }).subscribe(s=>{if(s==='SUBSCRIBED')watchers.forEach(w=>w.kick())});
+ addEventListener('focus',()=>watchers.forEach(w=>w.kick()));
+ const query=(coll,f,v)=>({
+  where:(f2,op,v2)=>query(coll,f2,v2),
+  onSnapshot(cb,err){
+   let alive=true,t=0,seq=0;
+   const load=async()=>{const my=++seq;let q=sb.from('docs').select('id,data').eq('coll',coll);if(f)q=q.eq('data->>'+f,String(v));
+    const {data,error}=await q;if(!alive||my!==seq)return;if(error){err&&err(error);return}
+    cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})};
+   const w={coll,kick(){clearTimeout(t);t=setTimeout(load,150)}};watchers.add(w);load();
+   return()=>{alive=false;watchers.delete(w)}}
+ });
+ const doc=p=>{const i=p.indexOf('/'),coll=p.slice(0,i),id=p.slice(i+1);return{
+  set:async d=>{const {error}=await sb.from('docs').upsert({coll,id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
+  delete:async()=>{const {error}=await sb.from('docs').delete().eq('coll',coll).eq('id',id);if(error)throw error}}};
+ return{collection:c=>query(c),doc};
+}
+let started=false;
+async function start(session){
+ if(!session){st.auth='out';emit();return}
+ if(started)return;started=true;
+ const {data:mem,error}=await sb.from('members').select('role').eq('user_id',session.user.id).maybeSingle();
+ if(error||!mem){st.auth='denied';st.who=session.user.email;emit();return}
+ st.canEdit=mem.role==='edit';st.auth='in';
+ const db=makeDb();st.db=db;emit();
+ let gT=false,gP=false;
+ const timer=setTimeout(()=>{if(!(gT&&gP)){st.note='База не ответила за 10 секунд. Обновите страницу позже.';emit()}},10000);
+ const ready=()=>{if(gT&&gP){clearTimeout(timer);if(!st.live){st.live=true;subscribeMonth()}else emit()}};
+ db.collection('teams').onSnapshot(q=>{S.teams=q.docs.map(x=>({...x.data(),id:x.id}));gT=true;ready()},()=>toast('Не удалось прочитать команды'));
+ db.collection('people').onSnapshot(q=>{S.people=q.docs.map(x=>({...x.data(),id:x.id}));gP=true;ready()},()=>toast('Не удалось прочитать сотрудников'));
+}
+if(sb){
+ sb.auth.getSession().then(({data})=>start(data.session));
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&s)setTimeout(()=>start(s),0)});
+}
+const signOut=()=>sb&&sb.auth.signOut();
+function setMonth(m){S.month=m;st.undo=null;subscribeMonth();emit()}
+
+// ---- фон: реакция на мышь ----
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!RM&&matchMedia('(pointer:fine)').matches){let raf=0;addEventListener('mousemove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const bg=document.getElementById('bg');bg.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));bg.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))})},{passive:true})}
+
+// ================= интерфейс =================
+const {createElement:h,useState,useEffect,useReducer,useRef}=React;
+const html=htm.bind(h);
+const I=window.LucideReact||{};
+const Ic=({n,s=18,c=''})=>I[n]?h(I[n],{size:s,strokeWidth:1.75,className:c,'aria-hidden':true}):null;
+const short=n=>{const p=String(n||'').split(' ');return p.length>1?p[0]+' '+p[1][0]+'.':n};
+const CODE={'У':['утро 8–17','bg-sky-400/15 text-sky-200 ring-sky-400/30'],'В':['вечер 13–22','bg-indigo-400/20 text-indigo-200 ring-indigo-400/30'],'ПД':['полный день 8–20','bg-teal-400/20 text-teal-100 ring-teal-300/40'],'Н':['ночь 22–08','bg-[#00A3FF]/25 text-white ring-[#00A3FF]/60'],'Отсып':['отсыпной','bg-slate-400/10 text-slate-400 ring-slate-400/15'],'-':['выходной','bg-slate-400/5 text-slate-500 ring-slate-400/10'],'Адм':['админ. день','bg-amber-400/20 text-amber-200 ring-amber-400/40'],'Отс':['отпуск, больничный','bg-rose-400/15 text-rose-200 ring-rose-400/30'],'':['не заполнено','bg-transparent text-slate-600 ring-slate-500/15']};
+const btn='inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl transition-colors';
+const btnMain=btn+' bg-[#00A3FF] hover:bg-[#38BDF8] text-white font-semibold glow';
+const btnGlass=btn+' glass hover:border-sky-400/60 text-white';
+const field='min-h-[40px] rounded-lg bg-slate-950/60 border border-sky-400/20 px-3 text-[15px] text-white hover:border-sky-400/50 focus:border-[#00A3FF] transition-colors';
+const label=(icon,t)=>html`<div className="text-[13px] text-sky-300/80 flex items-center gap-1.5"><${Ic} n=${icon} s=${15}/>${t}</div>`;
+
+function Tilt({children,className=''}){
+ const r=useRef();
+ const mv=e=>{if(RM||e.pointerType!=='mouse')return;const b=r.current.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;r.current.style.transform=`perspective(800px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg) translateZ(4px)`};
+ return html`<div ref=${r} onPointerMove=${mv} onPointerLeave=${()=>{r.current.style.transform=''}} className=${'glass rounded-2xl transition-transform duration-300 ease-out will-change-transform '+className}>${children}</div>`;
+}
+function Stat({icon,label,value,accent}){
+ return html`<${Tilt} className="p-4 flex items-start gap-3">
+  <span className=${'shrink-0 grid place-items-center w-10 h-10 rounded-xl ring-1 '+(accent||'bg-[#00A3FF]/15 text-sky-300 ring-sky-400/30')}><${Ic} n=${icon} s=${20}/></span>
+  <span className="block min-w-0"><span className="block text-[13px] text-[#8A9AB5]">${label}</span><span className="block text-[16px] sm:text-[17px] font-semibold text-white truncate">${value||'—'}</span></span>
+ </${Tilt}>`;
+}
+function Portal({children}){return ReactDOM.createPortal(children,document.body)}
+
+// ---- выбор месяца ----
+function MonthPicker(){
+ const [open,setOpen]=useState(false);const [y,setY]=useState(ym(S.month)[0]);const ref=useRef();const [pos,setPos]=useState({x:0,y:0});
+ useEffect(()=>{if(!open)return;const c=e=>{if(!e.target.closest('[data-mp]'))setOpen(false)};const k=e=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',c);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',c);document.removeEventListener('keydown',k)}},[open]);
+ const tog=()=>{const b=ref.current.getBoundingClientRect();setPos({x:Math.max(8,Math.min(b.left,innerWidth-300)),y:b.bottom+8});setY(ym(S.month)[0]);setOpen(!open)};
+ return html`<div className="inline-flex items-center gap-1 glass rounded-2xl p-1" data-mp>
+  <button onClick=${()=>setMonth(shiftM(S.month,-1))} aria-label="Предыдущий месяц" className="grid place-items-center w-11 h-11 rounded-xl text-sky-200 hover:bg-sky-400/10"><${Ic} n="ChevronLeft" s=${20}/></button>
+  <button ref=${ref} onClick=${tog} aria-expanded=${open} className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl text-white font-semibold hover:bg-sky-400/10"><${Ic} n="CalendarDays" s=${18}/>${mLabel(S.month)}</button>
+  <button onClick=${()=>setMonth(shiftM(S.month,1))} aria-label="Следующий месяц" className="grid place-items-center w-11 h-11 rounded-xl text-sky-200 hover:bg-sky-400/10"><${Ic} n="ChevronRight" s=${20}/></button>
+  ${open?html`<${Portal}><div data-mp className="fixed z-50 glass rounded-2xl p-3 w-[284px]" style=${{left:pos.x,top:pos.y}}>
+   <div className="flex items-center justify-between mb-2">
+    <button onClick=${()=>setY(y-1)} aria-label="Предыдущий год" className="grid place-items-center w-10 h-10 rounded-lg hover:bg-sky-400/10 text-sky-200"><${Ic} n="ChevronLeft" s=${18}/></button>
+    <span className="mono text-white font-semibold">${y}</span>
+    <button onClick=${()=>setY(y+1)} aria-label="Следующий год" className="grid place-items-center w-10 h-10 rounded-lg hover:bg-sky-400/10 text-sky-200"><${Ic} n="ChevronRight" s=${18}/></button>
+   </div>
+   <div className="grid grid-cols-3 gap-1.5">${MONTHS.map((mn,i)=>{const m=`${y}-${pad(i+1)}`,on=m===S.month,cur=m===TODAY_M;return html`<button key=${m} onClick=${()=>{setMonth(m);setOpen(false)}} className=${'min-h-[42px] rounded-lg text-[14px] transition-colors '+(on?'bg-[#00A3FF] text-white font-semibold':cur?'ring-1 ring-sky-400/60 text-sky-100 hover:bg-sky-400/10':'text-slate-300 hover:bg-sky-400/10')}>${mn}</button>`})}</div>
+   ${S.month!==TODAY_M?html`<button onClick=${()=>{setMonth(TODAY_M);setOpen(false)}} className="mt-2 w-full min-h-[40px] rounded-lg text-[14px] text-sky-200 hover:bg-sky-400/10">Вернуться к текущему месяцу</button>`:null}
+  </div></${Portal}>`:null}
+ </div>`;
+}
+
+// ---- горячая линия ----
+function Days({sel,setSel}){
+ const ref=useRef();
+ useEffect(()=>{ref.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})},[sel,S.month]);
+ const any=Object.keys(S.sh).length>0;
+ return html`<div ref=${ref} className="flex gap-2 overflow-x-auto pb-2 snap-x">${days().map(d=>{
+  const past=isPast(d),bad=past||!any?0:issues(d).length,on=d===sel,we=['Сб','Вс'].includes(wdOf(d));
+  return html`<button key=${d} onClick=${()=>setSel(d)} aria-pressed=${on} title=${bad?bad+' нарушений':''}
+   className=${'relative snap-start shrink-0 w-[58px] min-h-[56px] rounded-xl border text-center transition-all duration-200 '+(on?'bg-[#00A3FF] border-[#38BDF8] text-white glow':'glass hover:border-sky-400/50 hover:-translate-y-0.5')+(past&&!on?' opacity-45':'')+(isToday(d)&&!on?' ring-1 ring-sky-300/70':'')}>
+   <span className="mono block text-[17px] font-semibold leading-tight">${d}</span>
+   <span className=${'block text-[12px] '+(on?'text-sky-100':we?'text-amber-300/80':'text-[#8A9AB5]')}>${wdOf(d)}</span>
+   ${bad?html`<span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#FB7185]"></span>`:null}
+  </button>`})}</div>`;
+}
+function Pick({d,i,role,value}){
+ const r=line(d);
+ const all=roster().filter(onLine);
+ const list=role?all.filter(p=>role==='am'?amOk(p,d):pmOk(p,d)):all.filter(p=>elig(p,d,H[i]));
+ const rest=roster().filter(p=>!list.includes(p));
+ const ch=e=>{const v=e.target.value;snapUndo('правка '+d+'.'+pad(ym(S.month)[1]));if(role){r[role]=v;if(v)r.b[role==='pm'?13:6]=v}else r.b[i]=v;S.line[d]=r;saveLine(d);emit()};
+ if(!st.canEdit)return html`<span className="font-medium text-white">${nm(value)||'—'}</span>`;
+ return html`<select value=${value} onChange=${ch} aria-label=${role?(role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):'Дежурный '+H[i]+':00'} className=${'w-full '+field}>
+  <option value="">—</option>
+  <optgroup label=${role?'Специалисты на смене':'На смене в этот час'}>${list.map(p=>html`<option key=${p.id} value=${p.id}>${p.n}</option>`)}</optgroup>
+  <optgroup label="Остальные">${rest.map(p=>html`<option key=${p.id} value=${p.id}>${p.n}${onLine(p)?'':' (не на линии)'}</option>`)}</optgroup>
+  ${value&&!P(value)?html`<option value=${value}>удалённый сотрудник</option>`:null}
+ </select>`;
+}
+function Role({d,k,lab,icon,bad}){
+ return html`<div className=${'rounded-xl p-3 border '+(bad?'border-rose-400/50 bg-rose-500/10':'border-sky-400/15 bg-slate-950/30')}>
+  <div className="flex items-center gap-2 text-[13px] text-[#8A9AB5] mb-2"><${Ic} n=${icon} s=${15}/>${lab}</div>
+  <${Pick} d=${d} role=${k} value=${line(d)[k]}/>
+  ${bad?html`<div className="mt-1.5 text-[13px] font-medium text-rose-300">${bad.w.join(', ')}</div>`:null}
+ </div>`;
+}
+function Hotline({sel}){
+ const d=sel,r=line(d),iss=issues(d),mm=pad(ym(S.month)[1]);
+ const bad={};iss.forEach(x=>{if(x.i!==undefined)bad[x.i]=x.w});
+ const rb=k=>iss.find(x=>x.role===k);
+ const [sure,setSure]=useState(false);
+ useEffect(()=>{if(sure){const t=setTimeout(()=>setSure(false),4000);return()=>clearTimeout(t)}},[sure]);
+ const empty=!Object.keys(S.sh).length;
+ const last=days().at(-1);
+ const act=k=>{
+  if(k==='fix'){snapUndo('исправление '+d+'.'+mm);const n=solve(d,true);toast(n?`Исправлено часов: ${n}`:'Нечего исправлять')}
+  if(k==='re'){snapUndo('пересборка '+d+'.'+mm);solve(d,false);toast('День пересобран')}
+  if(k==='all'){if(!sure){setSure(true);return}setSure(false);snapUndo(`пересборка ${d}–${last}.${mm}`);days().filter(x=>x>=d).forEach(x=>solve(x,false));toast('Линия пересобрана до конца месяца')}
+  emit()};
+ const nt=nightOf(d);
+ if(empty)return html`<section className="glass rounded-2xl p-6 mt-5 text-center">
+  <div className="mx-auto grid place-items-center w-14 h-14 rounded-2xl bg-[#00A3FF]/15 text-sky-300 ring-1 ring-sky-400/30 mb-3"><${Ic} n="CalendarDays" s=${26}/></div>
+  <h2 className="text-[24px] font-semibold text-white">${mLabel(S.month)}: смен ещё нет</h2>
+  <p className="text-[#8A9AB5] mt-1">Сначала заполните график работы на этот месяц, потом соберите линию одной кнопкой.</p>
+ </section>`;
+ return html`<div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] mt-5">
+  <section className="glass rounded-2xl p-4 sm:p-6">
+   <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div>${label('Headset','Горячая линия')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white leading-tight">${dLabel(d)}</h2></div>
+    <div className="flex items-center gap-2 text-[14px] text-[#8A9AB5]"><${Ic} n="Moon" s=${16}/>Ночь 22–08: <span className="text-white font-medium">${nt?nt.n:'—'}</span></div>
+   </div>
+   <div className="grid sm:grid-cols-2 gap-3 mb-4">
+    <${Role} d=${d} k="am" lab="Отвечает за смену 8:00–15:00" icon="Sunrise" bad=${rb('am')}/>
+    <${Role} d=${d} k="pm" lab="Ответственный за день и смену 15:00–22:00" icon="UserCheck" bad=${rb('pm')}/>
+   </div>
+   <ol className="grid gap-1.5">
+    ${H.map((t,i)=>{const b=bad[i],role=i===6?'за смену 8–15':i===13?'ответственный за день':'';return html`<li key=${t} className=${'grid grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[110px_minmax(0,1fr)] items-center gap-3 rounded-xl px-3 py-1.5 transition-colors '+(b?'bg-rose-500/10 ring-1 ring-rose-400/40':role?'bg-[#00A3FF]/8 ring-1 ring-sky-400/20':'hover:bg-sky-400/5')}>
+     <span className="mono text-[14px] text-sky-200">${pad(t)}:00–${pad(t+1)}:00</span>
+     <span className="block"><${Pick} d=${d} i=${i} value=${r.b[i]}/>
+      ${b?html`<span className="block mt-1 text-[13px] font-medium text-rose-300">${b.join(', ')}</span>`:role?html`<span className="block mt-1 text-[12px] text-sky-300/70">${role}</span>`:null}</span></li>`})}
+   </ol>
+   ${st.canEdit?html`<div className="flex flex-wrap gap-2 mt-5">
+    <button onClick=${()=>act('fix')} className=${btnMain}><${Ic} n="WandSparkles" s=${17}/>Исправить нарушения</button>
+    <button onClick=${()=>act('re')} className=${btnGlass}><${Ic} n="RefreshCw" s=${17}/>Пересобрать день</button>
+    <button onClick=${()=>act('all')} className=${btn+' border '+(sure?'bg-amber-400 text-slate-950 border-amber-300 font-semibold':'glass text-amber-200 hover:border-amber-300/60')}><${Ic} n="ListRestart" s=${17}/>${sure?'Точно? Нажмите ещё раз':`Пересобрать ${d}–${last}.${mm}`}</button>
+    ${st.undo?html`<button onClick=${doUndo} className=${btn+' glass text-[#8A9AB5] hover:text-white'}><${Ic} n="Undo2" s=${17}/>Отменить: ${st.undo.label}</button>`:null}
+   </div>`:null}
+   ${iss.length?html`<div className="mt-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
+     <div className="flex items-center gap-2 font-semibold text-amber-200"><${Ic} n="TriangleAlert" s=${18}/>Нарушений правил: <span className="mono">${iss.length}</span></div>
+     <ul className="mt-2 grid gap-1 text-[14px] text-amber-50/90">${iss.map((x,k)=>html`<li key=${k}><span className="mono text-amber-200">${x.role?'':pad(x.h)+':00 '}</span>${x.role?(x.role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):(nm(x.id)||'')}: ${x.w.join(', ')}</li>`)}</ul></div>`
+   :html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-200 text-[14px]"><${Ic} n="CircleCheck" s=${18}/>Правила соблюдены: все на смене, не больше 2 часов в день и не подряд, роли на месте.</div>`}
+  </section>
+  <${Load}/>
+ </div>`;
+}
+function Load(){
+ const {t,rc}=totals(null);
+ const worked=p=>Object.values(S.sh[p.id]||{}).some(c=>c==='У'||c==='В'||c==='ПД');
+ const ppl=roster().filter(p=>onLine(p)&&worked(p));const off=roster().filter(p=>!onLine(p));
+ const avg=ppl.reduce((a,p)=>a+t[p.id],0)/(ppl.length||1);const max=Math.max(...ppl.map(p=>t[p.id]),1);
+ return html`<aside className="glass rounded-2xl p-4 sm:p-6 self-start">
+  ${label('Gauge','Нагрузка')}
+  <h2 className="text-[26px] font-semibold tracking-tight text-white">Часы на линии</h2>
+  <p className="text-[14px] text-[#8A9AB5] mt-1 mb-3">${mLabel(S.month)}. Среднее <span className="mono text-white">${avg.toFixed(1)} ч</span> — светлая черта. Жёлтым — на 3 ч и больше выше среднего.</p>
+  ${teamsSorted().map(tm=>{const list=ppl.filter(p=>p.team===tm.id);if(!list.length)return null;return html`<div key=${tm.id} className="mt-4">
+   <div className="text-[12px] font-semibold text-[#8A9AB5] mb-1.5">${tm.name} · ${tm.lead}</div>
+   ${list.map(p=>{const v=t[p.id],hi=v-avg>=3;return html`<div key=${p.id} className="grid grid-cols-[minmax(0,11.5em)_minmax(0,1fr)_4.2em] items-center gap-3 py-1.5 border-b border-sky-400/10 text-[14px]">
+    <span className="truncate text-slate-200" title=${p.n}>${p.n}</span>
+    <span className="relative h-2.5 rounded-full bg-slate-800/80 overflow-hidden">
+     <i className=${'absolute inset-y-0 left-0 rounded-full transition-all duration-500 '+(hi?'bg-gradient-to-r from-amber-500 to-amber-300':'bg-gradient-to-r from-[#00A3FF] to-[#38BDF8] shadow-[0_0_10px_rgba(0,163,255,.6)]')} style=${{width:v/max*100+'%'}}></i>
+     <b className="absolute inset-y-0 w-[2px] bg-white/70" style=${{left:avg/max*100+'%'}}></b></span>
+    <span className="text-right leading-tight"><span className="mono text-white">${v} ч</span>${rc[p.id]?html`<span className="block text-[11px] text-[#8A9AB5]">роль ×${rc[p.id]}</span>`:null}</span>
+   </div>`})}</div>`})}
+  ${off.length?html`<div className="mt-5 text-[13px] text-[#8A9AB5]"><span className="text-slate-300 font-medium">Не на линии:</span> ${off.map(p=>p.n).join(', ')}</div>`:null}
+ </aside>`;
+}
+
+// ---- график работы ----
+function Work(){
+ const {t}=totals(null);
+ const [pk,setPk]=useState(null);const [brush,setBrush]=useState(null);const [past,setPast]=useState(false);
+ const drag=useRef(null);
+ useEffect(()=>{if(!pk)return;const c=e=>{if(!e.target.closest('[data-pick]')&&!e.target.closest('[data-cell]'))setPk(null)};const k=e=>{if(e.key==='Escape')setPk(null)};document.addEventListener('pointerdown',c);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',c);document.removeEventListener('keydown',k)}},[pk]);
+ useEffect(()=>{const up=()=>finish();addEventListener('pointerup',up);return()=>removeEventListener('pointerup',up)},[]);
+ const allD=days();const hiddenN=allD.filter(isPast).length;const vis=past?allD:allD.filter(d=>!isPast(d));
+ const ppl=roster();
+ const apply=(pid,d,c)=>{const cur=code(pid,d);if(cur===c)return false;S.sh[pid]={...(S.sh[pid]||{})};if(c)S.sh[pid][d]=c;else delete S.sh[pid][d];return true};
+ function finish(){const g=drag.current;if(!g)return;drag.current=null;g.pids.forEach(saveShift);let fixed=0;[...g.days].forEach(d=>{if(!isPast(d)&&S.line[d])fixed+=solve(d,true)});if(g.n)toast(`Заполнено клеток: ${g.n}`+(fixed?` · линия поправлена (${fixed} ч)`:''));emit()}
+ const paint=(pid,d)=>{const g=drag.current;if(!g)return;if(apply(pid,d,brush==='∅'?'':brush)){g.n++;g.pids.add(pid);g.days.add(d);emit()}};
+ const down=(e,p,d)=>{if(!st.canEdit)return;if(brush){e.preventDefault();snapUndo('кисть '+brush);drag.current={n:0,pids:new Set(),days:new Set()};paint(p.id,d);return}
+  const b=e.currentTarget.getBoundingClientRect();setPk({pid:p.id,d,x:Math.min(b.left,innerWidth-260),y:Math.min(b.bottom+6,innerHeight-140)})};
+ const enter=(p,d)=>{if(drag.current)paint(p.id,d)};
+ const set=c=>{const p=P(pk.pid),d=pk.d;snapUndo(`${short(p.n)} ${d}`);if(apply(p.id,d,c)){saveShift(p.id);let m=`${short(p.n)}, ${d}: ${c||'очищено'}`;if(!isPast(d)&&S.line[d]){const n=solve(d,true);if(n)m+=` · линия на ${d} поправлена (${n} ч)`}toast(m)}setPk(null);emit()};
+ const mm=pad(ym(S.month)[1]);
+ const cols=vis.length+4;
+ const rows=[];
+ teamsSorted().forEach(tm=>{const list=peopleOf(tm.id);
+  rows.push(html`<tr key=${'g'+tm.id}><td colSpan=${cols} className="sticky left-0 px-3 pt-4 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">${tm.name} · ${tm.lead}${list.length?'':' — пока никого'}</td></tr>`);
+  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н'].includes(c)).length,nn=v.filter(c=>c==='Н').length;
+   rows.push(html`<tr key=${p.id} className="group">
+    <td className="sticky left-0 z-10 bg-[#0b1222] group-hover:bg-[#0f1a30] px-3 py-1 whitespace-nowrap border-b border-sky-400/10"><span className="block text-[14px] text-white">${p.n}${onLine(p)?'':html` <span className="text-[11px] text-amber-300/90">· не на линии</span>`}</span><span className="block text-[11px] text-[#8A9AB5]">${p.g}</span></td>
+    ${vis.map(d=>{const c=s[d]||'';return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/10':'')}>
+     <button data-cell disabled=${!st.canEdit} onPointerDown=${e=>down(e,p,d)} onPointerEnter=${()=>enter(p,d)} title=${`${p.n}, ${d}.${mm}: ${CODE[c]?CODE[c][0]:c}`}
+      className=${'w-full min-w-[42px] h-[34px] rounded-md ring-1 text-[12px] font-semibold select-none touch-none transition-transform duration-150 '+(CODE[c]||CODE[''])[1]+(st.canEdit?' hover:scale-110 hover:z-10 cursor-pointer':' cursor-default')}>${c||'·'}</button></td>`})}
+    <td className="mono text-center text-[13px] text-slate-300 border-b border-sky-400/10 px-2">${sm}</td>
+    <td className="mono text-center text-[13px] text-slate-300 border-b border-sky-400/10 px-2">${nn}</td>
+    <td className="mono text-center text-[13px] font-semibold text-sky-200 border-b border-sky-400/10 px-2">${t[p.id]??0}</td>
+   </tr>`)});
+ });
+ const cov=[];teamsSorted().forEach(tm=>{cov.push([tm,'am',`${tm.name} · ${tm.lead} · утро`],[tm,'pm',`${tm.name} · ${tm.lead} · вечер`])});
+ const covN=(tm,k,d)=>tm?peopleOf(tm.id).filter(p=>{const c=code(p.id,d);return k==='am'?(c==='У'||c==='ПД'):(c==='В'||c==='ПД')}).length:S.people.filter(p=>code(p.id,d)==='Н').length;
+ return html`<section className="glass rounded-2xl p-4 sm:p-6 mt-5">
+  <div className="flex flex-wrap items-end justify-between gap-3">
+   <div>${label('Table2','Смены')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2></div>
+   ${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[40px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}
+  </div>
+  ${st.canEdit?html`<div className="flex flex-wrap items-center gap-1.5 mt-4">
+   <span className="inline-flex items-center gap-1.5 text-[13px] text-[#8A9AB5] mr-1"><${Ic} n="Brush" s=${15}/>Кисть:</span>
+   ${CODES.map(c=>html`<button key=${c} onClick=${()=>setBrush(brush===c?null:c)} aria-pressed=${brush===c} title=${CODE[c][0]} className=${'min-w-[44px] min-h-[36px] px-2 rounded-lg ring-1 text-[13px] font-semibold transition-all '+CODE[c][1]+(brush===c?' outline outline-2 outline-[#38BDF8] scale-105':'')}>${c}</button>`)}
+   <button onClick=${()=>setBrush(brush==='∅'?null:'∅')} aria-pressed=${brush==='∅'} className=${'min-h-[36px] px-3 rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-300 '+(brush==='∅'?'outline outline-2 outline-[#38BDF8]':'')}>Стереть</button>
+   ${brush?html`<button onClick=${()=>setBrush(null)} className="min-h-[36px] px-3 rounded-lg text-[13px] text-sky-200 hover:text-white">Выключить кисть</button>`:null}
+   ${st.undo?html`<button onClick=${doUndo} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-[13px] text-[#8A9AB5] hover:text-white"><${Ic} n="Undo2" s=${15}/>Отменить</button>`:null}
+  </div>
+  <p className="text-[13px] text-[#8A9AB5] mt-2">${brush?'Кисть включена: нажимайте на клетки или ведите по ним, зажав кнопку мыши.':'Нажмите на клетку, чтобы выбрать смену, или включите кисть, чтобы заполнять подряд.'}</p>`:null}
+  <div className="flex flex-wrap gap-x-4 gap-y-2 my-4 text-[13px] text-[#8A9AB5]">${CODES.map(c=>html`<span key=${c} className="inline-flex items-center gap-1.5"><i className=${'not-italic inline-grid place-items-center min-w-[28px] h-[22px] px-1 rounded ring-1 text-[11px] font-semibold '+CODE[c][1]}>${c}</i>${CODE[c][0]}</span>`)}</div>
+  <div className="overflow-x-auto rounded-xl border border-sky-400/15">
+   <table className="border-separate border-spacing-0 w-full">
+    <thead><tr>
+     <th className="sticky left-0 z-20 bg-[#0d1526] text-left px-3 py-2 text-[13px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Сотрудник</th>
+     ${vis.map(d=>{const we=['Сб','Вс'].includes(wdOf(d));return html`<th key=${d} className=${'px-1 py-1.5 text-center border-b border-sky-400/20 '+(isToday(d)?'bg-[#00A3FF] text-white':'bg-[#0d1526]')}><span className="mono block text-[14px] font-semibold">${d}</span><span className=${'block text-[11px] font-medium '+(isToday(d)?'text-sky-100':we?'text-amber-300/80':'text-[#8A9AB5]')}>${wdOf(d)}</span></th>`})}
+     <th className="bg-[#0d1526] px-2 text-[12px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Смен</th><th className="bg-[#0d1526] px-2 text-[12px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Ночей</th><th className="bg-[#0d1526] px-2 text-[12px] font-semibold text-sky-300 border-b border-sky-400/20">Линия, ч</th>
+    </tr></thead>
+    <tbody>${rows}
+     <tr><td colSpan=${cols} className="sticky left-0 px-3 pt-5 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">Покрытие (ПД считается и утром, и вечером) — красным дыра</td></tr>
+     ${cov.map(([tm,k,l])=>html`<tr key=${tm.id+k}><td className="sticky left-0 bg-[#0b1222] px-3 py-1 text-[13px] text-slate-300 whitespace-nowrap">${l}</td>${vis.map(d=>{const n=covN(tm,k,d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-400':'text-white font-bold bg-rose-500/70')}>${n}</td>`})}<td colSpan="3"></td></tr>`)}
+     <tr><td className="sticky left-0 bg-[#0b1222] px-3 py-1 text-[13px] text-slate-300">Ночь · весь ОП</td>${vis.map(d=>{const n=covN(null,'n',d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-400':'text-white font-bold bg-rose-500/70')}>${n}</td>`})}<td colSpan="3"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  ${!ppl.length?html`<p className="mt-4 text-[#8A9AB5]">В составе пока никого: добавьте людей на вкладке «Команда».</p>`:null}
+  ${pk?html`<${Portal}><div data-pick className="fixed z-50 glass rounded-xl p-2 grid grid-cols-3 gap-1.5 w-[248px]" style=${{left:pk.x,top:pk.y}}>
+   ${CODES.map(c=>html`<button key=${c} onClick=${()=>set(c)} className=${'min-h-[40px] rounded-lg ring-1 text-[13px] font-semibold hover:scale-105 transition-transform '+CODE[c][1]}>${c}</button>`)}
+   <button onClick=${()=>set('')} className="min-h-[40px] rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-300">Стереть</button>
+  </div></${Portal}>`:null}
+ </section>`;
+}
+
+// ---- команда: конструктор состава ----
+function Team(){
+ const ed=st.canEdit;
+ const [nn,setNn]=useState('');const [ng,setNg]=useState(GRADES[1]);const [nt,setNt]=useState('');const [sure,setSure]=useState('');
+ useEffect(()=>{if(sure){const t=setTimeout(()=>setSure(''),4000);return()=>clearTimeout(t)}},[sure]);
+ const ts=teamsSorted();
+ const upd=(p,patch)=>{Object.assign(p,patch);savePerson(p);emit()};
+ const updT=(t,patch)=>{Object.assign(t,patch);saveTeam(t);emit()};
+ const move=(list,i,dir,save)=>{const j=i+dir;if(j<0||j>=list.length)return;const a=list[i],b=list[j];const o=a.o;a.o=b.o;b.o=o;if(a.o===b.o)b.o+=dir;save(a);save(b);emit()};
+ const add=()=>{const n=nn.trim();const team=nt||ts[0]?.id;if(!n||!team)return;const o=Math.max(-1,...S.people.map(p=>p.o||0))+1;const p={id:newId('p'),o,n,g:ng,team,hl:true,no8:false};S.people.push(p);savePerson(p);setNn('');toast(`Добавлен: ${n}`);emit()};
+ const del=p=>{if(sure!==p.id){setSure(p.id);return}S.people=S.people.filter(x=>x!==p);delDoc('people/'+p.id);setSure('');toast(`Удалён из состава: ${p.n}`);emit()};
+ const addTeam=()=>{const o=Math.max(-1,...S.teams.map(t=>t.o||0))+1;const t={id:newId('t'),o,name:'Новая команда',lead:'Руководитель',touch:'1к'};S.teams.push(t);saveTeam(t);emit()};
+ const delTeam=t=>{if(peopleOf(t.id).length){toast('Сначала переведите людей в другие команды');return}if(sure!==t.id){setSure(t.id);return}S.teams=S.teams.filter(x=>x!==t);delDoc('teams/'+t.id);setSure('');emit()};
+ const Sw=({on,onClick,lab})=>html`<button role="switch" aria-checked=${!!on} disabled=${!ed} onClick=${onClick} className="inline-flex items-center gap-2 min-h-[40px] text-[13px] text-slate-300">
+  <span className=${'relative w-10 h-6 rounded-full transition-colors '+(on?'bg-[#00A3FF] shadow-[0_0_12px_rgba(0,163,255,.6)]':'bg-slate-700')}><span className=${'absolute top-1 w-4 h-4 rounded-full bg-white transition-all '+(on?'left-5':'left-1')}></span></span>${lab}</button>`;
+ const Arr=({onUp,onDown})=>ed?html`<span className="inline-flex"><button onClick=${onUp} aria-label="Выше" className="grid place-items-center w-9 h-10 rounded-lg text-slate-400 hover:text-white hover:bg-sky-400/10"><${Ic} n="ChevronUp" s=${17}/></button><button onClick=${onDown} aria-label="Ниже" className="grid place-items-center w-9 h-10 rounded-lg text-slate-400 hover:text-white hover:bg-sky-400/10"><${Ic} n="ChevronDown" s=${17}/></button></span>`:null;
+ return html`<div className="mt-5 grid gap-5">
+  ${ed?html`<section className="glass rounded-2xl p-4 sm:p-6">
+   ${label('UserPlus','Новый сотрудник')}
+   <div className="grid gap-3 mt-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto] items-end">
+    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Фамилия и имя<input type="text" value=${nn} onInput=${e=>setNn(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&add()} placeholder="Например, Иванова Мария" className=${field+' text-[16px]'}/></label>
+    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Грейд<select value=${ng} onChange=${e=>setNg(e.target.value)} className=${field}>${GRADES.map(g=>html`<option key=${g}>${g}</option>`)}</select></label>
+    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Команда<select value=${nt||ts[0]?.id||''} onChange=${e=>setNt(e.target.value)} className=${field}>${ts.map(t=>html`<option key=${t.id} value=${t.id}>${t.name} · ${t.lead}</option>`)}</select></label>
+    <button onClick=${add} disabled=${!nn.trim()} className=${btnMain+' disabled:opacity-40'}><${Ic} n="Plus" s=${18}/>Добавить</button>
+   </div>
+   <p className="text-[13px] text-[#8A9AB5] mt-2">Новый сотрудник сразу появляется в графике работы. На линию его можно выпустить позже: переключатель «На линии» в карточке ниже.</p>
+  </section>`:null}
+  ${ts.map((t,ti)=>html`<section key=${t.id} className="glass rounded-2xl p-4 sm:p-6">
+   <div className="flex flex-wrap items-end gap-3">
+    ${ed?html`<label className="grid gap-1 text-[13px] text-[#8A9AB5] grow basis-[220px]">Команда<input type="text" key=${'n'+t.name} defaultValue=${t.name} onBlur=${e=>e.target.value.trim()&&e.target.value!==t.name&&updT(t,{name:e.target.value.trim()})} className=${field+' text-[16px] font-semibold'}/></label>
+     <label className="grid gap-1 text-[13px] text-[#8A9AB5] grow basis-[200px]">Руководитель<input type="text" key=${'l'+t.lead} defaultValue=${t.lead} onBlur=${e=>e.target.value.trim()&&e.target.value!==t.lead&&updT(t,{lead:e.target.value.trim()})} className=${field+' text-[16px]'}/></label>
+     <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Касание<select value=${t.touch} onChange=${e=>updT(t,{touch:e.target.value})} className=${field}>${TOUCH.map(x=>html`<option key=${x}>${x}</option>`)}</select></label>
+     <${Arr} onUp=${()=>move(ts,ti,-1,saveTeam)} onDown=${()=>move(ts,ti,1,saveTeam)}/>
+     <button onClick=${()=>delTeam(t)} className=${'inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[13px] '+(sure===t.id?'bg-rose-500 text-white':'text-rose-300 hover:bg-rose-500/10')}><${Ic} n="Trash2" s=${15}/>${sure===t.id?'Точно удалить?':'Удалить команду'}</button>`
+    :html`<div><h2 className="text-[22px] font-semibold text-white">${t.name}</h2><div className="text-[14px] text-[#8A9AB5]">Руководитель: ${t.lead} · касание ${t.touch}</div></div>`}
+   </div>
+   ${t.touch==='3к'?html`<p className="text-[12px] text-sky-300/70 mt-2">3 касание: в четверг, пятницу и субботу на линию не ставится.</p>`:null}
+   <div className="mt-4 grid gap-2">
+    ${peopleOf(t.id).map((p,pi,arr)=>html`<div key=${p.id} className="grid gap-2 items-center rounded-xl border border-sky-400/10 bg-slate-950/30 p-2.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto_auto_auto_auto]">
+     ${ed?html`<input type="text" key=${'p'+p.n} defaultValue=${p.n} aria-label="Фамилия и имя" onBlur=${e=>e.target.value.trim()&&e.target.value!==p.n&&upd(p,{n:e.target.value.trim()})} className=${field+' text-[16px]'}/>
+      <select value=${p.g} onChange=${e=>upd(p,{g:e.target.value})} aria-label="Грейд" className=${field}>${[...new Set([...GRADES,p.g])].map(g=>html`<option key=${g}>${g}</option>`)}</select>
+      <select value=${p.team} onChange=${e=>upd(p,{team:e.target.value,o:Math.max(-1,...peopleOf(e.target.value).map(x=>x.o))+1})} aria-label="Команда" className=${field}>${ts.map(x=>html`<option key=${x.id} value=${x.id}>${x.name} · ${x.lead}</option>`)}</select>`
+     :html`<span className="text-white">${p.n}</span><span className="text-[14px] text-[#8A9AB5]">${p.g}</span><span></span>`}
+     <${Sw} on=${onLine(p)} onClick=${()=>upd(p,{hl:!onLine(p)})} lab="На линии"/>
+     <${Sw} on=${p.no8} onClick=${()=>upd(p,{no8:!p.no8})} lab="Не на 8:00"/>
+     <${Arr} onUp=${()=>move(arr,pi,-1,savePerson)} onDown=${()=>move(arr,pi,1,savePerson)}/>
+     ${ed?html`<button onClick=${()=>del(p)} aria-label=${'Удалить '+p.n} className=${'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[13px] '+(sure===p.id?'bg-rose-500 text-white':'text-rose-300 hover:bg-rose-500/10')}><${Ic} n="Trash2" s=${15}/>${sure===p.id?'Точно?':''}</button>`:null}
+    </div>`)}
+    ${!peopleOf(t.id).length?html`<p className="text-[14px] text-[#8A9AB5]">Пока никого. Добавьте сотрудника сверху или переведите из другой команды.</p>`:null}
+   </div>
+  </section>`)}
+  ${ed?html`<button onClick=${addTeam} className=${btnGlass+' justify-self-start'}><${Ic} n="Plus" s=${18}/>Добавить команду</button>`:null}
+ </div>`;
+}
+
+
+function Gate(){
+ const [mode,setMode]=useState('view');const [em,setEm]=useState('');const [pw,setPw]=useState('');
+ const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
+ const go=async e=>{e.preventDefault();if(!pw)return;setBusy(true);setMsg('');
+  const email=mode==='view'?CFG.viewEmail:em.trim();
+  const {error}=await sb.auth.signInWithPassword({email,password:pw});setBusy(false);
+  if(error)setMsg(/fetch|network/i.test(error.message)?'Нет связи с базой. Проверьте интернет и попробуйте ещё раз.':mode==='view'?'Пароль не подошёл. Уточните его у своего ВС.':'Почта или пароль не подошли.')};
+ const card=(icon,title,text,extra)=>html`<div className="min-h-screen grid place-items-center px-4"><div className="glass glow rounded-3xl p-7 sm:p-9 w-full max-w-[420px]">
+  <span className="grid place-items-center w-14 h-14 rounded-2xl glass glow text-sky-300 mb-5"><${Ic} n=${icon} s=${30}/></span>
+  <h1 className="text-[30px] font-bold tracking-tight text-white leading-tight">${title}</h1>
+  ${text?html`<p className="mt-2 text-[15px] text-[#8A9AB5]">${text}</p>`:null}${extra||null}</div></div>`;
+ if(st.auth==='nocfg')return card('TriangleAlert','График ОП АП','Сайт ещё не подключён к базе.');
+ if(st.auth==='wait')return card('Hexagon','График ОП АП','Загружаю…');
+ if(st.auth==='denied')return card('TriangleAlert','Нет доступа',`У учётной записи ${st.who||''} нет доступа к графику. Попросите ВС выдать доступ.`,
+  html`<button onClick=${signOut} className=${btnGlass+' w-full mt-6'}><${Ic} n="LogOut" s=${18}/>Выйти</button>`);
+ const seg=(k,t)=>html`<button type="button" role="tab" aria-selected=${mode===k} onClick=${()=>{setMode(k);setMsg('')}} className=${'flex-1 min-h-[42px] rounded-xl text-[14px] font-semibold transition-colors '+(mode===k?'bg-[#00A3FF] text-white glow':'text-[#8A9AB5] hover:text-white')}>${t}</button>`;
+ return card('Hexagon','График ОП АП','Смены и горячая линия',html`<form onSubmit=${go} className="mt-6 grid gap-4">
+  <div role="tablist" className="glass flex gap-1 p-1 rounded-2xl">${seg('view','Сотрудник')}${seg('edit','Руководитель')}</div>
+  ${mode==='edit'?html`<label className="grid gap-1.5 text-[13px] text-[#8A9AB5]">Почта<input type="email" autoComplete="username" value=${em} onInput=${e=>setEm(e.target.value)} className=${field+' text-[16px]'} required/></label>`:null}
+  <label className="grid gap-1.5 text-[13px] text-[#8A9AB5]">${mode==='view'?'Общий пароль':'Пароль'}<input type="password" autoComplete=${mode==='view'?'off':'current-password'} value=${pw} onInput=${e=>setPw(e.target.value)} className=${field+' text-[16px]'} required/></label>
+  ${msg?html`<div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-[14px] text-rose-100"><${Ic} n="TriangleAlert" s=${16}/>${msg}</div>`:null}
+  <button disabled=${busy} className=${btnMain+' w-full disabled:opacity-50'}>${busy?'Вхожу…':'Войти'}</button>
+  <p className="text-[13px] text-[#8A9AB5]">${mode==='view'?'Пароль один на всех, его даёт ваш ВС. Смотреть можно, менять нельзя.':'Для ВС: правка смен, линии и состава команд.'}</p>
+ </form>`);
+}
+function Root(){const [,force]=useReducer(x=>x+1,0);useEffect(()=>{st.listeners.add(force);return()=>st.listeners.delete(force)},[]);return st.auth==='in'?h(App):h(Gate)}
+function App(){
+ const [,force]=useReducer(x=>x+1,0);
+ useEffect(()=>{st.listeners.add(force);return()=>st.listeners.delete(force)},[]);
+ const [tab,setTab]=useState('hl');
+ const [sel,setSel]=useState(S.month===TODAY_M?TODAY_D:1);
+ const [lastM,setLastM]=useState(S.month);
+ if(lastM!==S.month){setLastM(S.month);setSel(S.month===TODAY_M?TODAY_D:1)}
+ const d=Math.min(sel,nDays(S.month));
+ const cd=S.month===TODAY_M?TODAY_D:d;const r=S.line[cd]||blank();
+ const hr=new Date().getHours();const cur=S.month===TODAY_M&&H.includes(hr)?nm(r.b[H.indexOf(hr)]):'';
+ const nt=nightOf(cd);
+ const mode=st.canEdit?(st.live?['Редактирование','ShieldCheck','text-emerald-300 ring-emerald-400/40 bg-emerald-400/10']:['Черновик: правки не сохраняются','ShieldCheck','text-amber-200 ring-amber-400/40 bg-amber-400/10']):['Только просмотр','Eye','text-sky-200 ring-sky-400/30 bg-sky-400/10'];
+ const Tab=({k,icon,children})=>html`<button role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)} className=${'inline-flex items-center gap-2 min-h-[44px] px-3 sm:px-4 rounded-xl text-[15px] font-semibold transition-all duration-200 '+(tab===k?'bg-[#00A3FF] text-white glow':'text-[#8A9AB5] hover:text-white')}><${Ic} n=${icon} s=${17}/>${children}</button>`;
+ return html`<div className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
+  <header className="pt-8 sm:pt-12">
+   <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex items-center gap-4">
+     <span className="grid place-items-center w-14 h-14 rounded-2xl glass glow text-sky-300"><${Ic} n="Hexagon" s=${30}/></span>
+     <div><h1 className="text-[34px] sm:text-[46px] font-bold tracking-tight leading-none text-white">График ОП АП</h1>
+      <p className="mt-2 text-[15px] text-[#8A9AB5]">Смены, горячая линия и состав команд</p></div>
+    </div>
+    <div className="flex items-center gap-2"><span className=${'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ring-1 text-[13px] font-medium '+mode[2]}><${Ic} n=${mode[1]} s=${15}/>${mode[0]}</span>
+    <button onClick=${signOut} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full text-[13px] text-[#8A9AB5] hover:text-white ring-1 ring-sky-400/20 hover:ring-sky-400/50 transition-colors"><${Ic} n="LogOut" s=${15}/>Выйти</button></div>
+   </div>
+   ${st.note?html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-[14px] text-amber-100"><${Ic} n="TriangleAlert" s=${17}/>${st.note}</div>`:null}
+   ${S.month===TODAY_M?html`<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+    <${Stat} icon="CalendarDays" label="Сегодня" value=${dLabel(cd)}/>
+    <${Stat} icon="Radio" label="На линии сейчас" value=${cur} accent="bg-emerald-400/15 text-emerald-300 ring-emerald-400/30"/>
+    <${Stat} icon="UserCheck" label="Ответственный за день" value=${nm(r.pm)}/>
+    <${Stat} icon="Moon" label="Ночь 22:00–08:00" value=${nt&&nt.n} accent="bg-indigo-400/15 text-indigo-200 ring-indigo-400/30"/>
+   </div>`:null}
+   <div className="flex flex-wrap items-center gap-3 mt-6">
+    <nav role="tablist" className="glass inline-flex gap-1 p-1 rounded-2xl">
+     <${Tab} k="hl" icon="Headset">Линия</${Tab}>
+     <${Tab} k="ws" icon="Table2">График</${Tab}>
+     <${Tab} k="tm" icon="Users">Команда</${Tab}>
+    </nav>
+    ${tab!=='tm'?html`<${MonthPicker}/>`:null}
+   </div>
+  </header>
+  <main>
+   ${tab==='hl'?html`<div className="mt-5"><${Days} sel=${d} setSel=${setSel}/></div><${Hotline} sel=${d}/>`:tab==='ws'?html`<${Work}/>`:html`<${Team}/>`}
+  </main>
+  ${st.toast?html`<${Portal}><div role="status" className="fixed left-1/2 -translate-x-1/2 bottom-6 z-50 glass glow rounded-xl px-5 py-3 text-[14px] text-white max-w-[90vw]">${st.toast}</div></${Portal}>`:null}
+ </div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Root));
+}
+</script>
+</body>
+</html>
