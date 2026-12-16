@@ -527,9 +527,9 @@ function Gate(){
  const [mode,setMode]=useState('view');const [em,setEm]=useState('');const [pw,setPw]=useState('');
  const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
  const go=async e=>{e.preventDefault();if(!pw)return;setBusy(true);setMsg('');
-  const email=mode==='view'?CFG.viewEmail:(CFG.editEmail||em.trim());
+  const login=em.trim().toLowerCase();const email=mode==='view'?CFG.viewEmail:(CFG.editEmail||(login.includes('@')?login:login+'@'+(CFG.domain||'xolchade.dev')));
   const {error}=await sb.auth.signInWithPassword({email,password:pw});setBusy(false);
-  if(error)setMsg(/fetch|network/i.test(error.message)?'Нет связи с базой. Проверьте интернет и попробуйте ещё раз.':mode==='view'?'Пароль не подошёл. Уточните его у своего ВС.':CFG.editEmail?'Пароль не подошёл.':'Почта или пароль не подошли.')};
+  if(error)setMsg(/fetch|network/i.test(error.message)?'Нет связи с базой. Проверьте интернет и попробуйте ещё раз.':mode==='view'?'Пароль не подошёл. Уточните его у своего ВС.':CFG.editEmail?'Пароль не подошёл.':'Логин или пароль не подошли.')};
  const card=(icon,title,text,extra)=>html`<div className="min-h-screen grid place-items-center px-4"><div className="glass glow rounded-3xl p-7 sm:p-9 w-full max-w-[420px]">
   <span className="grid place-items-center w-14 h-14 rounded-2xl glass glow text-sky-300 mb-5"><${Ic} n=${icon} s=${30}/></span>
   <h1 className="text-[30px] font-bold tracking-tight text-white leading-tight">${title}</h1>
@@ -541,7 +541,7 @@ function Gate(){
  const seg=(k,t)=>html`<button type="button" role="tab" aria-selected=${mode===k} onClick=${()=>{setMode(k);setMsg('')}} className=${'flex-1 min-h-[42px] rounded-xl text-[14px] font-semibold transition-colors '+(mode===k?'bg-[#00A3FF] text-white glow':'text-[#8A9AB5] hover:text-white')}>${t}</button>`;
  return card('Hexagon','График ОП АП','Смены и горячая линия',html`<form onSubmit=${go} className="mt-6 grid gap-4">
   <div role="tablist" className="glass flex gap-1 p-1 rounded-2xl">${seg('view','Сотрудник')}${seg('edit','Руководитель')}</div>
-  ${mode==='edit'&&!CFG.editEmail?html`<label className="grid gap-1.5 text-[13px] text-[#8A9AB5]">Почта<input type="email" autoComplete="username" value=${em} onInput=${e=>setEm(e.target.value)} className=${field+' text-[16px]'} required/></label>`:null}
+  ${mode==='edit'&&!CFG.editEmail?html`<label className="grid gap-1.5 text-[13px] text-[#8A9AB5]">Логин<input type="text" autoCapitalize="none" autoCorrect="off" spellCheck=${false} autoComplete="username" value=${em} onInput=${e=>setEm(e.target.value)} className=${field+' text-[16px]'} required/></label>`:null}
   <label className="grid gap-1.5 text-[13px] text-[#8A9AB5]">${mode==='view'?'Общий пароль':CFG.editEmail?'Пароль руководителя':'Пароль'}<input type="password" autoComplete=${mode==='view'?'off':'current-password'} value=${pw} onInput=${e=>setPw(e.target.value)} className=${field+' text-[16px]'} required/></label>
   ${msg?html`<div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-[14px] text-rose-100"><${Ic} n="TriangleAlert" s=${16}/>${msg}</div>`:null}
   <button disabled=${busy} className=${btnMain+' w-full disabled:opacity-50'}>${busy?'Вхожу…':'Войти'}</button>
