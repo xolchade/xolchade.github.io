@@ -32,6 +32,31 @@ select{color-scheme:dark}
 #bg .sky{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 30%,rgba(0,163,255,.16),transparent 70%),radial-gradient(40% 30% at 85% 10%,rgba(56,189,248,.10),transparent 70%)}
 #bg svg{position:absolute;inset:0;width:100%;height:60%;transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*8px));transition:transform .6s cubic-bezier(.2,.7,.2,1);opacity:.55}
 #root{position:relative;z-index:1}
+.org ul{display:flex;justify-content:center;position:relative;padding:32px 0 0;margin:0}
+.org>ul{padding-top:0;width:max-content;min-width:100%}
+.org li{flex-shrink:0}
+.org li{list-style:none;position:relative;display:flex;flex-direction:column;align-items:center;padding:32px 8px 0}
+.org>ul>li{padding-top:0}
+.org li::before,.org li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:32px;border-top:1px solid rgba(56,189,248,.35)}
+.org li::after{right:auto;left:50%;border-left:1px solid rgba(56,189,248,.35)}
+.org>ul>li::before,.org>ul>li::after{display:none}
+.org li:only-child::before{display:none}
+.org li:only-child::after{border-top:0;border-radius:0}
+.org li:first-child::before,.org li:last-child::after{border:0 none}
+.org li:last-child::before{border-right:1px solid rgba(56,189,248,.35);border-radius:0 10px 0 0}
+.org li:first-child::after{border-radius:10px 0 0 0}
+.org ul ul::before,.org li>ul::before{content:'';position:absolute;top:0;left:50%;height:32px;border-left:1px solid rgba(56,189,248,.35)}
+.org li:only-child::after{width:0}
+.org-col{display:flex;flex-direction:column;align-items:center}
+.org-ppl{position:relative;margin-top:14px;padding-left:22px;display:grid;gap:8px;width:216px}
+.org-ppl::before{content:'';position:absolute;left:10px;top:-14px;bottom:24px;border-left:1px solid rgba(56,189,248,.3)}
+.org-p{position:relative}
+.org-p>div:first-child::before{content:'';position:absolute;left:-12px;top:24px;width:12px;border-top:1px solid rgba(56,189,248,.3)}
+.org-sub{position:relative;margin:8px 0 0 18px;padding-left:12px;display:grid;gap:8px}
+.org-sub::before{content:'';position:absolute;left:0;top:-8px;bottom:24px;border-left:1px dashed rgba(56,189,248,.3)}
+.org-sub .org-p>div:first-child::before{left:-12px;border-top-style:dashed}
+.org-sub>.org-p>div:first-child{width:164px}
+
 .boot{max-width:1280px;margin:0 auto;padding:40px 20px;color:var(--mute)}
 .boot h1{color:var(--ink);font-size:40px;margin:0 0 6px;letter-spacing:-.02em}
 </style>
@@ -76,7 +101,7 @@ const TOUCH=['1к','2к','3к','другое'];
 const pad=n=>String(n).padStart(2,'0');
 const td=new Date();const TODAY_M=`${td.getFullYear()}-${pad(td.getMonth()+1)}`;const TODAY_D=td.getDate();
 
-const S={month:TODAY_M,teams:[],people:[],sh:{},line:{}};
+const S={month:TODAY_M,teams:[],people:[],sh:{},line:{},org:{name:'Отдел продаж АП',head:''}};
 const st={db:null,canEdit:false,live:false,undo:null,note:'',toast:'',listeners:new Set(),pending:false};
 function emit(){const a=document.activeElement;if(a&&(a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type==='text'))&&st.busyFocus){st.pending=true;return}st.listeners.forEach(f=>f())}
 document.addEventListener('focusout',()=>{if(st.pending){st.pending=false;setTimeout(()=>st.listeners.forEach(f=>f()),0)}});
@@ -91,9 +116,17 @@ const mLabel=m=>{const[y,mo]=ym(m);return MONTHS[mo-1]+' '+y};
 const dLabel=d=>{const[,mo]=ym(S.month);return `${wdOf(d).toLowerCase()} ${d} ${MONG[mo-1]}`};
 const shiftM=(m,k)=>{const[y,mo]=ym(m);const x=new Date(y,mo-1+k,1);return `${x.getFullYear()}-${pad(x.getMonth()+1)}`};
 
-const teamsSorted=()=>[...S.teams].sort((a,b)=>a.o-b.o);
+const byO=(a,b)=>(a.o||0)-(b.o||0);
+// дерево: ветки (teams.parent) и подчинённость внутри ветки (people.mgr)
+const kids=pid=>S.teams.filter(t=>(t.parent||'')===pid&&t.id!==pid).sort(byO);
+function teamTree(){const out=[],seen=new Set();const walk=(pid,dep)=>kids(pid).forEach(t=>{if(seen.has(t.id))return;seen.add(t.id);out.push({t,dep});walk(t.id,dep+1)});walk('',0);[...S.teams].sort(byO).forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);out.push({t,dep:0});walk(t.id,1)}});return out}
+const teamsSorted=()=>teamTree().map(x=>x.t);
 const teamOf=p=>S.teams.find(t=>t.id===p.team);
-const peopleOf=tid=>S.people.filter(p=>p.team===tid).sort((a,b)=>a.o-b.o);
+const subsOf=p=>S.people.filter(x=>x.mgr===p.id&&x.team===p.team&&x.id!==p.id).sort(byO);
+const topOf=tid=>{const all=S.people.filter(p=>p.team===tid);const ids=new Set(all.map(p=>p.id));return all.filter(p=>!p.mgr||p.mgr===p.id||!ids.has(p.mgr)).sort(byO)};
+function peopleOf(tid){const out=[],seen=new Set();const walk=p=>{if(seen.has(p.id))return;seen.add(p.id);out.push(p);subsOf(p).forEach(walk)};topOf(tid).forEach(walk);S.people.filter(p=>p.team===tid&&!seen.has(p.id)).sort(byO).forEach(p=>out.push(p));return out}
+const descTeams=tid=>{const o=new Set();const w=id=>kids(id).forEach(t=>{if(!o.has(t.id)){o.add(t.id);w(t.id)}});w(tid);return o};
+const descPeople=p=>{const o=new Set();const w=x=>subsOf(x).forEach(y=>{if(!o.has(y.id)){o.add(y.id);w(y)}});w(p);return o};
 const roster=()=>teamsSorted().flatMap(t=>peopleOf(t.id)).concat(S.people.filter(p=>!teamOf(p)));
 const P=id=>S.people.find(p=>p.id===id);
 const nm=id=>P(id)?.n||'';
@@ -171,8 +204,9 @@ function solve(d,keep){
 const guard=async f=>{if(!st.db||!st.live)return;try{await f()}catch(e){toast('Не сохранилось: нет прав на изменение или нет связи')}};
 const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm}))};
 const saveShift=pid=>{const m=S.month,s={...(S.sh[pid]||{})};return guard(()=>st.db.doc(`sh/${m}_${pid}`).set({m,p:pid,s}))};
-const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,hl:p.hl!==false,no8:!!p.no8}));
-const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead,touch:t.touch}));
+const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',hl:p.hl!==false,no8:!!p.no8}));
+const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead||'',touch:t.touch||'1к',parent:t.parent||''}));
+const saveOrg=()=>guard(()=>st.db.doc('org/root').set({name:S.org.name,head:S.org.head}));
 const delDoc=path=>guard(()=>st.db.doc(path).delete());
 const newId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 
@@ -232,6 +266,7 @@ async function start(session){
  const ready=()=>{if(gT&&gP){clearTimeout(timer);if(!st.live){st.live=true;subscribeMonth()}else emit()}};
  db.collection('teams').onSnapshot(q=>{S.teams=q.docs.map(x=>({...x.data(),id:x.id}));gT=true;ready()},()=>toast('Не удалось прочитать команды'));
  db.collection('people').onSnapshot(q=>{S.people=q.docs.map(x=>({...x.data(),id:x.id}));gP=true;ready()},()=>toast('Не удалось прочитать сотрудников'));
+ db.collection('org').onSnapshot(q=>{const r=q.docs.find(x=>x.id==='root');if(r){S.org={...S.org,...r.data()};emit()}},()=>{});
 }
 if(sb){
  sb.auth.getSession().then(({data})=>start(data.session));
@@ -349,7 +384,7 @@ function Hotline({sel}){
   <section className="glass rounded-2xl p-4 sm:p-6">
    <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
     <div>${label('Headset','Горячая линия')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white leading-tight">${dLabel(d)}</h2></div>
-    <div className="flex items-center gap-2 text-[14px] text-[#8A9AB5]"><${Ic} n="Moon" s=${16}/>Ночь 22–08: <span className="text-white font-medium">${nt?nt.n:'—'}</span></div>
+    <div className="flex flex-wrap items-center gap-3"><div className="flex items-center gap-2 text-[14px] text-[#8A9AB5]"><${Ic} n="Moon" s=${16}/>Ночь 22–08: <span className="text-white font-medium">${nt?nt.n:'—'}</span></div><${XlBtn} run=${exportLine}/></div>
    </div>
    <div className="grid sm:grid-cols-2 gap-3 mb-4">
     <${Role} d=${d} k="am" lab="Отвечает за смену 8:00–15:00" icon="Sunrise" bad=${rb('am')}/>
@@ -416,7 +451,7 @@ function Work(){
  const mm=pad(ym(S.month)[1]);
  const cols=vis.length+4;
  const rows=[];
- teamsSorted().forEach(tm=>{const list=peopleOf(tm.id);
+ teamsSorted().forEach(tm=>{const list=peopleOf(tm.id);if(!list.length&&kids(tm.id).length)return;
   rows.push(html`<tr key=${'g'+tm.id}><td colSpan=${cols} className="sticky left-0 px-3 pt-4 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">${tm.name} · ${tm.lead}${list.length?'':' — пока никого'}</td></tr>`);
   list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,nn=v.filter(c=>c==='Н').length;
    rows.push(html`<tr key=${p.id} className="group">
@@ -429,12 +464,12 @@ function Work(){
     <td className="mono text-center text-[13px] font-semibold text-sky-200 border-b border-sky-400/10 px-2">${t[p.id]??0}</td>
    </tr>`)});
  });
- const cov=[];teamsSorted().forEach(tm=>{cov.push([tm,'am',`${tm.name} · ${tm.lead} · утро`],[tm,'pm',`${tm.name} · ${tm.lead} · вечер`])});
+ const cov=[];teamsSorted().filter(tm=>S.people.some(p=>p.team===tm.id)).forEach(tm=>{cov.push([tm,'am',`${tm.name} · ${tm.lead} · утро`],[tm,'pm',`${tm.name} · ${tm.lead} · вечер`])});
  const covN=(tm,k,d)=>tm?peopleOf(tm.id).filter(p=>{const c=code(p.id,d);return k==='am'?(c==='У'||c==='ПД'):(c==='В'||c==='ПД')}).length:S.people.filter(p=>code(p.id,d)==='Н').length;
  return html`<section className="glass rounded-2xl p-4 sm:p-6 mt-5">
   <div className="flex flex-wrap items-end justify-between gap-3">
    <div>${label('Table2','Смены')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2></div>
-   ${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[40px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}
+   <div className="flex flex-wrap gap-2">${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[40px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}<${XlBtn} run=${exportWork}/></div>
   </div>
   ${st.canEdit?html`<div className="flex flex-wrap items-center gap-1.5 mt-4">
    <span className="inline-flex items-center gap-1.5 text-[13px] text-[#8A9AB5] mr-1"><${Ic} n="Brush" s=${15}/>Кисть:</span>
@@ -467,59 +502,210 @@ function Work(){
  </section>`;
 }
 
-// ---- команда: конструктор состава ----
+// ---- команда: оргструктура ----
+const ORG_BTN='grid place-items-center w-8 h-8 rounded-lg text-sky-200/80 hover:text-white hover:bg-sky-400/15 transition-colors';
+function moveP(p,team,mgr){
+ if(p.team!==team){descPeople(p).forEach(id=>{const x=P(id);if(x){x.team=team;savePerson(x)}})}
+ const sib=mgr?S.people.filter(x=>x.mgr===mgr):topOf(team);
+ p.team=team;p.mgr=mgr;p.o=Math.max(-1,...sib.filter(x=>x!==p).map(x=>x.o||0))+1;savePerson(p);
+}
+function moveT(t,parent){t.parent=parent;t.o=Math.max(-1,...kids(parent).filter(x=>x!==t).map(x=>x.o||0))+1;saveTeam(t)}
+function swapO(list,a,dir,save){const i=list.indexOf(a),j=i+dir;if(i<0||j<0||j>=list.length)return;const b=list[j];const o=a.o||0;a.o=b.o||0;b.o=o;if(a.o===b.o)a.o+=dir;save(a);save(b);emit()}
+const treeOpts=skip=>teamTree().filter(x=>!skip||!skip.has(x.t.id)).map(x=>({id:x.t.id,label:' '.repeat(x.dep)+x.t.name+(x.t.lead?' · '+x.t.lead:'')}));
+
+function OrgDialog({d,close}){
+ const t=d.kind==='team'?S.teams.find(x=>x.id===d.id):null;
+ const p=d.kind==='person'?P(d.id):null;
+ const init=()=>d.kind==='root'?{name:S.org.name||'',head:S.org.head||''}
+  :t?{name:t.name,lead:t.lead||'',touch:t.touch||'1к',parent:t.parent||''}
+  :d.kind==='newTeam'?{name:'',lead:'',touch:(S.teams.find(x=>x.id===d.parent)||{}).touch||'1к',parent:d.parent||''}
+  :p?{n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',hl:p.hl!==false,no8:!!p.no8}
+  :{n:'',g:GRADES[1],team:d.team||'',mgr:d.mgr||'',hl:true,no8:false};
+ const [f,setF]=useState(init);const [sure,setSure]=useState(false);
+ const set=k=>e=>setF({...f,[k]:e.target.type==='checkbox'?e.target.checked:e.target.value});
+ useEffect(()=>{const k=e=>{if(e.key==='Escape')close()};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ const isT=d.kind==='team'||d.kind==='newTeam',isP=d.kind==='person'||d.kind==='newPerson';
+ const title={root:'Отдел',team:'Ветка',newTeam:'Новая ветка',person:'Сотрудник',newPerson:'Новый сотрудник'}[d.kind];
+ const skipT=t?new Set([t.id,...descTeams(t.id)]):null;
+ const skipP=p?new Set([p.id,...descPeople(p)]):new Set();
+ const mgrs=f.team?peopleOf(f.team).filter(x=>!skipP.has(x.id)):[];
+ const ok=d.kind==='root'?f.name.trim():isT?f.name.trim():f.n.trim()&&f.team;
+ const save=()=>{if(!ok)return;
+  if(d.kind==='root'){S.org={name:f.name.trim(),head:f.head.trim()};saveOrg()}
+  else if(t){const np=f.parent;Object.assign(t,{name:f.name.trim(),lead:f.lead.trim(),touch:f.touch});if((t.parent||'')!==np)moveT(t,np);else saveTeam(t)}
+  else if(d.kind==='newTeam'){const n={id:newId('t'),name:f.name.trim(),lead:f.lead.trim(),touch:f.touch,parent:f.parent,o:Math.max(-1,...kids(f.parent).map(x=>x.o||0))+1};S.teams.push(n);saveTeam(n);toast('Ветка добавлена: '+n.name)}
+  else if(p){const mgr=mgrs.some(x=>x.id===f.mgr)?f.mgr:'';Object.assign(p,{n:f.n.trim(),g:f.g,hl:f.hl,no8:f.no8});if(p.team!==f.team||(p.mgr||'')!==mgr)moveP(p,f.team,mgr);else savePerson(p)}
+  else{const mgr=mgrs.some(x=>x.id===f.mgr)?f.mgr:'';const sib=mgr?S.people.filter(x=>x.mgr===mgr):topOf(f.team);
+   const n={id:newId('p'),n:f.n.trim(),g:f.g,team:f.team,mgr,hl:f.hl,no8:f.no8,o:Math.max(-1,...sib.map(x=>x.o||0))+1};S.people.push(n);savePerson(n);toast('Добавлен: '+n.n)}
+  emit();close()};
+ const tBusy=t&&(S.people.some(x=>x.team===t.id)||kids(t.id).length);
+ const del=()=>{if(!sure){setSure(true);return}
+  if(t){if(tBusy)return;S.teams=S.teams.filter(x=>x!==t);delDoc('teams/'+t.id);toast('Ветка удалена: '+t.name)}
+  else if(p){subsOf(p).forEach(x=>{x.mgr=p.mgr||'';savePerson(x)});S.people=S.people.filter(x=>x!==p);delDoc('people/'+p.id);toast('Удалён из состава: '+p.n)}
+  emit();close()};
+ const sibs=t?kids(t.parent||''):p?(p.mgr&&P(p.mgr)&&P(p.mgr).team===p.team?subsOf(P(p.mgr)):topOf(p.team)):null;
+ const L=(lab,el,extra='')=>html`<label className=${'grid gap-1.5 text-[13px] text-[#8A9AB5] '+extra}>${lab}${el}</label>`;
+ const chk=(k,lab,hint)=>html`<label className="flex items-start gap-3 min-h-[40px] cursor-pointer"><input type="checkbox" checked=${f[k]} onChange=${set(k)} className="mt-1 w-5 h-5 accent-[#00A3FF]"/><span><span className="block text-[14px] text-white">${lab}</span><span className="block text-[12px] text-[#8A9AB5]">${hint}</span></span></label>`;
+ return html`<${Portal}><div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#060913]/70 backdrop-blur-sm" onPointerDown=${e=>{if(e.target===e.currentTarget)close()}}>
+  <div role="dialog" aria-modal="true" aria-label=${title} className="glass glow rounded-2xl w-full max-w-[460px] max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+   <div className="flex items-center justify-between gap-3 mb-4"><h2 className="text-[22px] font-semibold text-white">${title}</h2>
+    <button onClick=${close} aria-label="Закрыть" className=${ORG_BTN}><${Ic} n="X" s=${18}/></button></div>
+   <div className="grid gap-3.5">
+    ${d.kind==='root'?html`${L('Название',html`<input type="text" value=${f.name} onInput=${set('name')} className=${field+' text-[16px]'}/>`)}
+     ${L('Руководитель отдела',html`<input type="text" value=${f.head} onInput=${set('head')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}`:null}
+    ${isT?html`${L('Название ветки',html`<input type="text" value=${f.name} onInput=${set('name')} placeholder="Например, 1 касание · модуль 3" className=${field+' text-[16px]'}/>`)}
+     ${L('Руководитель ветки',html`<input type="text" value=${f.lead} onInput=${set('lead')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}
+     <div className="grid grid-cols-2 gap-3">
+      ${L('Касание',html`<select value=${f.touch} onChange=${set('touch')} className=${field}>${TOUCH.map(x=>html`<option key=${x}>${x}</option>`)}</select>`)}
+      ${L('Входит в',html`<select value=${f.parent} onChange=${set('parent')} className=${field}><option value="">${S.org.name||'Отдел'}</option>${treeOpts(skipT).map(o=>html`<option key=${o.id} value=${o.id}>${o.label}</option>`)}</select>`)}
+     </div>
+     ${f.touch==='3к'?html`<p className="text-[12px] text-sky-300/70">3 касание в четверг, пятницу и субботу на линию не ставится.</p>`:null}`:null}
+    ${isP?html`${L('Фамилия и имя',html`<input type="text" value=${f.n} onInput=${set('n')} placeholder="Например, Иванова Мария" className=${field+' text-[16px]'}/>`)}
+     ${L('Грейд',html`<select value=${f.g} onChange=${set('g')} className=${field}>${[...new Set([...GRADES,f.g])].map(g=>html`<option key=${g}>${g}</option>`)}</select>`)}
+     ${L('Ветка',html`<select value=${f.team} onChange=${e=>setF({...f,team:e.target.value,mgr:''})} className=${field}>${!f.team?html`<option value="">Выберите ветку</option>`:null}${treeOpts().map(o=>html`<option key=${o.id} value=${o.id}>${o.label}</option>`)}</select>`)}
+     ${L('Непосредственный руководитель',html`<select value=${mgrs.some(x=>x.id===f.mgr)?f.mgr:''} onChange=${set('mgr')} className=${field}><option value="">Руководитель ветки${(S.teams.find(x=>x.id===f.team)||{}).lead?' · '+S.teams.find(x=>x.id===f.team).lead:''}</option>${mgrs.map(x=>html`<option key=${x.id} value=${x.id}>${x.n} · ${x.g}</option>`)}</select>`)}
+     ${chk('hl','Дежурит на горячей линии','Выключите для новичков: в графике работы останется, в дежурства не попадёт.')}
+     ${chk('no8','Не ставить на 8:00','Даже в утреннюю смену первый час линии не берёт.')}`:null}
+   </div>
+   ${sibs&&sibs.length>1?html`<div className="flex items-center gap-2 mt-4 text-[13px] text-[#8A9AB5]">Порядок:
+    <button onClick=${()=>swapO(sibs,t||p,-1,t?saveTeam:savePerson)} className=${btnGlass+' min-h-[36px] px-3 text-[13px]'}><${Ic} n="ArrowUp" s=${15}/>Выше</button>
+    <button onClick=${()=>swapO(sibs,t||p,1,t?saveTeam:savePerson)} className=${btnGlass+' min-h-[36px] px-3 text-[13px]'}><${Ic} n="ArrowDown" s=${15}/>Ниже</button></div>`:null}
+   <div className="flex flex-wrap items-center gap-2 mt-6">
+    <button onClick=${save} disabled=${!ok} className=${btnMain+' disabled:opacity-40'}><${Ic} n="Check" s=${18}/>${d.kind.startsWith('new')?'Добавить':'Сохранить'}</button>
+    <button onClick=${close} className=${btnGlass}>Отмена</button>
+    ${t||p?html`<button onClick=${del} disabled=${!!tBusy} title=${tBusy?'Сначала уберите из ветки людей и вложенные ветки':''} className=${'ml-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[14px] disabled:opacity-40 '+(sure?'bg-rose-500 text-white':'text-rose-300 hover:bg-rose-500/10')}><${Ic} n="Trash2" s=${16}/>${sure?'Точно удалить?':'Удалить'}</button>`:null}
+   </div>
+   ${tBusy?html`<p className="text-[12px] text-[#8A9AB5] mt-2">Удалить можно только пустую ветку: сначала переведите людей и вложенные ветки.</p>`:null}
+   ${p&&subsOf(p).length?html`<p className="text-[12px] text-[#8A9AB5] mt-2">Подчинённые (${subsOf(p).length}) переедут вместе с сотрудником. При удалении перейдут к его руководителю.</p>`:null}
+  </div></div></${Portal}>`;
+}
+
 function Team(){
- const ed=st.canEdit;
- const [nn,setNn]=useState('');const [ng,setNg]=useState(GRADES[1]);const [nt,setNt]=useState('');const [sure,setSure]=useState('');
- useEffect(()=>{if(sure){const t=setTimeout(()=>setSure(''),4000);return()=>clearTimeout(t)}},[sure]);
- const ts=teamsSorted();
- const upd=(p,patch)=>{Object.assign(p,patch);savePerson(p);emit()};
- const updT=(t,patch)=>{Object.assign(t,patch);saveTeam(t);emit()};
- const move=(list,i,dir,save)=>{const j=i+dir;if(j<0||j>=list.length)return;const a=list[i],b=list[j];const o=a.o;a.o=b.o;b.o=o;if(a.o===b.o)b.o+=dir;save(a);save(b);emit()};
- const add=()=>{const n=nn.trim();const team=nt||ts[0]?.id;if(!n||!team)return;const o=Math.max(-1,...S.people.map(p=>p.o||0))+1;const p={id:newId('p'),o,n,g:ng,team,hl:true,no8:false};S.people.push(p);savePerson(p);setNn('');toast(`Добавлен: ${n}`);emit()};
- const del=p=>{if(sure!==p.id){setSure(p.id);return}S.people=S.people.filter(x=>x!==p);delDoc('people/'+p.id);setSure('');toast(`Удалён из состава: ${p.n}`);emit()};
- const addTeam=()=>{const o=Math.max(-1,...S.teams.map(t=>t.o||0))+1;const t={id:newId('t'),o,name:'Новая команда',lead:'Руководитель',touch:'1к'};S.teams.push(t);saveTeam(t);emit()};
- const delTeam=t=>{if(peopleOf(t.id).length){toast('Сначала переведите людей в другие команды');return}if(sure!==t.id){setSure(t.id);return}S.teams=S.teams.filter(x=>x!==t);delDoc('teams/'+t.id);setSure('');emit()};
- const Sw=({on,onClick,lab})=>html`<button role="switch" aria-checked=${!!on} disabled=${!ed} onClick=${onClick} className="inline-flex items-center gap-2 min-h-[40px] text-[13px] text-slate-300">
-  <span className=${'relative w-10 h-6 rounded-full transition-colors '+(on?'bg-[#00A3FF] shadow-[0_0_12px_rgba(0,163,255,.6)]':'bg-slate-700')}><span className=${'absolute top-1 w-4 h-4 rounded-full bg-white transition-all '+(on?'left-5':'left-1')}></span></span>${lab}</button>`;
- const Arr=({onUp,onDown})=>ed?html`<span className="inline-flex"><button onClick=${onUp} aria-label="Выше" className="grid place-items-center w-9 h-10 rounded-lg text-slate-400 hover:text-white hover:bg-sky-400/10"><${Ic} n="ChevronUp" s=${17}/></button><button onClick=${onDown} aria-label="Ниже" className="grid place-items-center w-9 h-10 rounded-lg text-slate-400 hover:text-white hover:bg-sky-400/10"><${Ic} n="ChevronDown" s=${17}/></button></span>`:null;
- return html`<div className="mt-5 grid gap-5">
-  ${ed?html`<section className="glass rounded-2xl p-4 sm:p-6">
-   ${label('UserPlus','Новый сотрудник')}
-   <div className="grid gap-3 mt-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto] items-end">
-    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Фамилия и имя<input type="text" value=${nn} onInput=${e=>setNn(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&add()} placeholder="Например, Иванова Мария" className=${field+' text-[16px]'}/></label>
-    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Грейд<select value=${ng} onChange=${e=>setNg(e.target.value)} className=${field}>${GRADES.map(g=>html`<option key=${g}>${g}</option>`)}</select></label>
-    <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Команда<select value=${nt||ts[0]?.id||''} onChange=${e=>setNt(e.target.value)} className=${field}>${ts.map(t=>html`<option key=${t.id} value=${t.id}>${t.name} · ${t.lead}</option>`)}</select></label>
-    <button onClick=${add} disabled=${!nn.trim()} className=${btnMain+' disabled:opacity-40'}><${Ic} n="Plus" s=${18}/>Добавить</button>
+ const can=st.canEdit;
+ const [edit,setEdit]=useState(false);const ed=can&&edit;
+ const [dlg,setDlg]=useState(null);const [drag,setDrag]=useState(null);const [over,setOver]=useState('');
+ const drop=(kind,id)=>{
+  if(!drag)return null;
+  if(drag.kind==='person'){const p=P(drag.id);if(!p)return null;
+   if(kind==='team')return p.team===id&&!p.mgr?null:()=>{moveP(p,id,'');toast(`${short(p.n)} → ${S.teams.find(x=>x.id===id).name}`)};
+   if(kind==='person'){const q=P(id);if(!q||q===p||descPeople(p).has(q.id)||p.mgr===q.id)return null;return()=>{moveP(p,q.team,q.id);toast(`${short(p.n)} теперь подчиняется: ${short(q.n)}`)}}
+   return null}
+  if(drag.kind==='team'){const t=S.teams.find(x=>x.id===drag.id);if(!t)return null;
+   if(kind==='root')return t.parent?()=>{moveT(t,'');toast(`Ветка «${t.name}» перенесена в корень`)}:null;
+   if(kind==='team'){if(id===t.id||descTeams(t.id).has(id)||t.parent===id)return null;return()=>{moveT(t,id);toast(`Ветка «${t.name}» вложена в «${S.teams.find(x=>x.id===id).name}»`)}}}
+  return null};
+ const dnd=(kind,id)=>{const key=kind+':'+id;const self=drag&&drag.kind===kind&&drag.id===id;const can=!!drop(kind,id);
+  return{key,self,hot:over===key&&can,props:ed?{
+   draggable:kind!=='root',
+   onDragStart:e=>{e.stopPropagation();e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',key)}catch(_){}setDrag({kind,id})},
+   onDragEnd:()=>{setDrag(null);setOver('')},
+   onDragOver:e=>{if(drop(kind,id)){e.preventDefault();e.stopPropagation();if(over!==key)setOver(key)}},
+   onDragLeave:e=>{if(over===key&&!e.currentTarget.contains(e.relatedTarget))setOver('')},
+   onDrop:e=>{e.preventDefault();e.stopPropagation();const f=drop(kind,id);setDrag(null);setOver('');if(f){f();emit()}}}:{}}};
+ const ring=(x)=>x.hot?' ring-2 ring-[#38BDF8] shadow-[0_0_24px_rgba(56,189,248,.45)] scale-[1.02]':x.self?' opacity-40':'';
+ const acts=(items)=>ed?html`<div className="flex items-center gap-0.5 mt-2 -mb-1 -ml-1">${items.map(([icon,lab,fn])=>html`<button key=${lab} onClick=${fn} title=${lab} aria-label=${lab} className=${ORG_BTN}><${Ic} n=${icon} s=${16}/></button>`)}</div>`:null;
+ const grip=ed?html`<span className="absolute top-2.5 right-2 text-sky-300/40" aria-hidden="true"><${Ic} n="GripVertical" s=${16}/></span>`:null;
+ const personNode=p=>{const x=dnd('person',p.id);const sub=subsOf(p);const sp=spec(p);
+  return html`<div key=${p.id} className="org-p">
+   <div ...${x.props} className=${'relative w-[194px] rounded-xl border px-3 py-2.5 transition-all duration-150 '+(sp?'bg-slate-900/80 border-sky-400/30':'bg-slate-950/60 border-sky-400/15')+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
+    ${grip}
+    <div className="text-[14px] font-medium text-white leading-snug pr-5">${p.n}</div>
+    <div className=${'text-[12px] '+(sp?'text-sky-300/90':'text-[#8A9AB5]')}>${p.g}</div>
+    ${!onLine(p)||p.no8?html`<div className="flex flex-wrap gap-1 mt-1.5">${!onLine(p)?html`<span className="rounded-full px-2 py-0.5 text-[11px] bg-amber-400/15 text-amber-200 ring-1 ring-amber-400/30">не на линии</span>`:null}${p.no8?html`<span className="rounded-full px-2 py-0.5 text-[11px] bg-slate-400/10 text-slate-300 ring-1 ring-slate-400/25">не на 8:00</span>`:null}</div>`:null}
+    ${acts([['Pencil','Изменить',()=>setDlg({kind:'person',id:p.id})],['UserPlus','Добавить подчинённого',()=>setDlg({kind:'newPerson',team:p.team,mgr:p.id})]])}
    </div>
-   <p className="text-[13px] text-[#8A9AB5] mt-2">Новый сотрудник сразу появляется в графике работы. На линию его можно выпустить позже: переключатель «На линии» в карточке ниже.</p>
-  </section>`:null}
-  ${ts.map((t,ti)=>html`<section key=${t.id} className="glass rounded-2xl p-4 sm:p-6">
-   <div className="flex flex-wrap items-end gap-3">
-    ${ed?html`<label className="grid gap-1 text-[13px] text-[#8A9AB5] grow basis-[220px]">Команда<input type="text" key=${'n'+t.name} defaultValue=${t.name} onBlur=${e=>e.target.value.trim()&&e.target.value!==t.name&&updT(t,{name:e.target.value.trim()})} className=${field+' text-[16px] font-semibold'}/></label>
-     <label className="grid gap-1 text-[13px] text-[#8A9AB5] grow basis-[200px]">Руководитель<input type="text" key=${'l'+t.lead} defaultValue=${t.lead} onBlur=${e=>e.target.value.trim()&&e.target.value!==t.lead&&updT(t,{lead:e.target.value.trim()})} className=${field+' text-[16px]'}/></label>
-     <label className="grid gap-1 text-[13px] text-[#8A9AB5]">Касание<select value=${t.touch} onChange=${e=>updT(t,{touch:e.target.value})} className=${field}>${TOUCH.map(x=>html`<option key=${x}>${x}</option>`)}</select></label>
-     <${Arr} onUp=${()=>move(ts,ti,-1,saveTeam)} onDown=${()=>move(ts,ti,1,saveTeam)}/>
-     <button onClick=${()=>delTeam(t)} className=${'inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[13px] '+(sure===t.id?'bg-rose-500 text-white':'text-rose-300 hover:bg-rose-500/10')}><${Ic} n="Trash2" s=${15}/>${sure===t.id?'Точно удалить?':'Удалить команду'}</button>`
-    :html`<div><h2 className="text-[22px] font-semibold text-white">${t.name}</h2><div className="text-[14px] text-[#8A9AB5]">Руководитель: ${t.lead} · касание ${t.touch}</div></div>`}
+   ${sub.length?html`<div className="org-sub">${sub.map(personNode)}</div>`:null}
+  </div>`};
+ const teamNode=t=>{const x=dnd('team',t.id);const top=topOf(t.id);const ch=kids(t.id);const n=S.people.filter(p=>p.team===t.id).length;
+  return html`<li key=${t.id}>
+   <div className="org-col">
+    <div ...${x.props} className=${'relative w-[214px] glass rounded-2xl px-3.5 py-3 transition-all duration-150'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
+     ${grip}
+     <div className="flex items-center gap-2 pr-5"><span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold bg-[#00A3FF]/15 text-sky-200 ring-1 ring-sky-400/30">${t.touch||'—'}</span><span className="mono text-[12px] text-[#8A9AB5]">${n} чел.</span></div>
+     <div className="mt-1.5 text-[16px] font-semibold text-white leading-snug">${t.name}</div>
+     <div className="flex items-center gap-1.5 mt-1 text-[13px] text-sky-200/90"><${Ic} n="UserCheck" s=${14}/>${t.lead||'Руководитель не указан'}</div>
+     ${acts([['Pencil','Изменить ветку',()=>setDlg({kind:'team',id:t.id})],['UserPlus','Добавить сотрудника',()=>setDlg({kind:'newPerson',team:t.id})],['FolderPlus','Добавить вложенную ветку',()=>setDlg({kind:'newTeam',parent:t.id})]])}
+    </div>
+    ${top.length?html`<div className="org-ppl">${top.map(personNode)}</div>`
+     :ed&&!ch.length?html`<button onClick=${()=>setDlg({kind:'newPerson',team:t.id})} className="mt-3 w-[214px] min-h-[44px] rounded-xl border border-dashed border-sky-400/30 text-[13px] text-sky-200/80 hover:text-white hover:border-sky-400/60">+ Добавить сотрудника</button>`:null}
    </div>
-   ${t.touch==='3к'?html`<p className="text-[12px] text-sky-300/70 mt-2">3 касание: в четверг, пятницу и субботу на линию не ставится.</p>`:null}
-   <div className="mt-4 grid gap-2">
-    ${peopleOf(t.id).map((p,pi,arr)=>html`<div key=${p.id} className="grid gap-2 items-center rounded-xl border border-sky-400/10 bg-slate-950/30 p-2.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto_auto_auto_auto]">
-     ${ed?html`<input type="text" key=${'p'+p.n} defaultValue=${p.n} aria-label="Фамилия и имя" onBlur=${e=>e.target.value.trim()&&e.target.value!==p.n&&upd(p,{n:e.target.value.trim()})} className=${field+' text-[16px]'}/>
-      <select value=${p.g} onChange=${e=>upd(p,{g:e.target.value})} aria-label="Грейд" className=${field}>${[...new Set([...GRADES,p.g])].map(g=>html`<option key=${g}>${g}</option>`)}</select>
-      <select value=${p.team} onChange=${e=>upd(p,{team:e.target.value,o:Math.max(-1,...peopleOf(e.target.value).map(x=>x.o))+1})} aria-label="Команда" className=${field}>${ts.map(x=>html`<option key=${x.id} value=${x.id}>${x.name} · ${x.lead}</option>`)}</select>`
-     :html`<span className="text-white">${p.n}</span><span className="text-[14px] text-[#8A9AB5]">${p.g}</span><span></span>`}
-     <${Sw} on=${onLine(p)} onClick=${()=>upd(p,{hl:!onLine(p)})} lab="На линии"/>
-     <${Sw} on=${p.no8} onClick=${()=>upd(p,{no8:!p.no8})} lab="Не на 8:00"/>
-     <${Arr} onUp=${()=>move(arr,pi,-1,savePerson)} onDown=${()=>move(arr,pi,1,savePerson)}/>
-     ${ed?html`<button onClick=${()=>del(p)} aria-label=${'Удалить '+p.n} className=${'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[13px] '+(sure===p.id?'bg-rose-500 text-white':'text-rose-300 hover:bg-rose-500/10')}><${Ic} n="Trash2" s=${15}/>${sure===p.id?'Точно?':''}</button>`:null}
-    </div>`)}
-    ${!peopleOf(t.id).length?html`<p className="text-[14px] text-[#8A9AB5]">Пока никого. Добавьте сотрудника сверху или переведите из другой команды.</p>`:null}
-   </div>
-  </section>`)}
-  ${ed?html`<button onClick=${addTeam} className=${btnGlass+' justify-self-start'}><${Ic} n="Plus" s=${18}/>Добавить команду</button>`:null}
- </div>`;
+   ${ch.length?html`<ul>${ch.map(teamNode)}</ul>`:null}
+  </li>`};
+ const rx=dnd('root','root');const roots=kids('');const orphans=S.teams.filter(t=>t.parent&&!S.teams.some(u=>u.id===t.parent));
+ const all=[...roots,...orphans];
+ return html`<section className="glass rounded-2xl p-4 sm:p-6 mt-5">
+  <div className="flex flex-wrap items-end justify-between gap-3">
+   <div>${label('Network','Состав')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white">Оргструктура</h2>
+    <p className="text-[14px] text-[#8A9AB5] mt-1">${S.people.length} сотрудников · ${S.teams.length} ${S.teams.length%10===1&&S.teams.length%100!==11?'ветка':[2,3,4].includes(S.teams.length%10)&&![12,13,14].includes(S.teams.length%100)?'ветки':'веток'}</p></div>
+   ${can?html`<button onClick=${()=>{setEdit(!edit);setDrag(null)}} className=${edit?btnMain:btnGlass}><${Ic} n=${edit?'Check':'Pencil'} s=${17}/>${edit?'Готово':'Редактировать'}</button>`:null}
+  </div>
+  ${ed?html`<div className="mt-4 grid gap-1 rounded-xl border border-sky-400/20 bg-[#00A3FF]/5 px-4 py-3 text-[13px] text-sky-100/90">
+   <span><b className="text-white">Перетаскивайте карточки.</b> Сотрудника на ветку — перевести в неё. Сотрудника на сотрудника — сделать подчинённым. Ветку на ветку — вложить, ветку на отдел — вынести наверх.</span>
+   <span className="text-[#8A9AB5]">Карандаш — изменить, удалить, поменять порядок. С телефона всё то же делается через карандаш.</span></div>`:null}
+  <div className="org mt-6 overflow-x-auto pb-4">
+   <ul><li>
+    <div ...${rx.props} className=${'relative w-[300px] rounded-2xl px-5 py-4 text-center bg-[#00A3FF]/12 ring-1 ring-sky-400/40 glow transition-all'+ring(rx)}>
+     <span className="mx-auto mb-2 grid place-items-center w-10 h-10 rounded-xl bg-[#00A3FF]/20 text-sky-200"><${Ic} n="Building2" s=${20}/></span>
+     <div className="text-[18px] font-semibold text-white">${S.org.name||'Отдел'}</div>
+     <div className="text-[14px] text-sky-200/90 mt-0.5">${S.org.head||(ed?'Руководитель не указан':'')}</div>
+     ${ed?html`<div className="flex justify-center gap-1 mt-2">
+      <button onClick=${()=>setDlg({kind:'root'})} title="Изменить отдел" aria-label="Изменить отдел" className=${ORG_BTN}><${Ic} n="Pencil" s=${16}/></button>
+      <button onClick=${()=>setDlg({kind:'newTeam',parent:''})} title="Добавить ветку" aria-label="Добавить ветку" className=${ORG_BTN}><${Ic} n="FolderPlus" s=${16}/></button></div>`:null}
+    </div>
+    ${all.length?html`<ul>${all.map(teamNode)}</ul>`:null}
+   </li></ul>
+  </div>
+  ${!all.length?html`<p className="text-center text-[#8A9AB5]">${can?'Веток пока нет. Нажмите «Редактировать» и добавьте первую.':'Веток пока нет.'}</p>`:null}
+  ${dlg?html`<${OrgDialog} key=${JSON.stringify(dlg)} d=${dlg} close=${()=>setDlg(null)}/>`:null}
+ </section>`;
+}
+
+// ---- выгрузка в Excel (ExcelJS грузится только по нажатию) ----
+let XLP=null;
+const loadXL=()=>XLP||(XLP=new Promise((res,rej)=>{if(window.ExcelJS)return res(window.ExcelJS);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=()=>res(window.ExcelJS);s.onerror=()=>{XLP=null;rej(new Error('exceljs'))};document.head.appendChild(s)}));
+const XFILL={'У':'DBEAFE','В':'E0E7FF','ПД':'CCFBF1','Н':'BFDBFE','Отсып':'F1F5F9','Адм':'FEF3C7','Отс':'FFE4E6','Р':'E2E8F0'};
+const XF=(b,sz)=>({name:'Arial',size:sz||10,bold:!!b});
+const XT={style:'thin',color:{argb:'FFCBD5E1'}};const XB={top:XT,left:XT,bottom:XT,right:XT};
+function xRow(ws,rn,vals,o={}){const r=ws.getRow(rn);vals.forEach((v,i)=>{const c=r.getCell(i+1);c.value=v;c.font=XF(o.bold);c.border=XB;c.alignment={horizontal:i<(o.left||1)?'left':'center',vertical:'middle',wrapText:!!o.wrap};if(o.fill&&o.fill(v,i))c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+o.fill(v,i)}}});return r}
+async function xSave(wb,name){const buf=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+async function exportWork(){
+ const X=await loadXL();const wb=new X.Workbook();const ws=wb.addWorksheet('График');
+ const D=days(),n=3+D.length+3,{t}=totals(null);
+ ws.getCell(1,1).value=`График работы ОП · ${mLabel(S.month)}`;ws.getCell(1,1).font=XF(1,14);
+ ws.getCell(2,1).value=CODES.map(c=>`${c} — ${CODE[c][0]}`).join(' / ');ws.getCell(2,1).font={name:'Arial',size:9,color:{argb:'FF475569'}};
+ xRow(ws,4,['Сотрудник','Грейд','Ветка',...D,'Смен','Ночей','Линия, ч'],{bold:1,left:3});
+ xRow(ws,5,['','','',...D.map(wdOf),'','',''],{left:3});
+ let rn=6;
+ teamsSorted().forEach(tm=>{const list=peopleOf(tm.id);if(!list.length)return;
+  ws.mergeCells(rn,1,rn,n);const g=ws.getCell(rn,1);g.value=`${tm.name} · ${tm.lead||''}`;g.font=XF(1);rn++;
+  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);
+   xRow(ws,rn++,[p.n,p.g,tm.name,...D.map(d=>s[d]||''),v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,v.filter(c=>c==='Н').length,t[p.id]||0],{left:3,fill:(x,i)=>i>=3&&i<3+D.length?XFILL[x]:null})})});
+ ws.getColumn(1).width=26;ws.getColumn(2).width=16;ws.getColumn(3).width=22;D.forEach((_,i)=>ws.getColumn(4+i).width=6.5);[0,1,2].forEach(k=>ws.getColumn(4+D.length+k).width=9);
+ ws.views=[{state:'frozen',xSplit:1,ySplit:5}];
+ await xSave(wb,`График_ОП_АП_${S.month}.xlsx`)}
+async function exportLine(){
+ const X=await loadXL();const wb=new X.Workbook();const ws=wb.addWorksheet('Горячая линия');
+ const D=days(),{t,rc}=totals(null),sn=id=>short(nm(id));
+ ws.getCell(1,1).value=`Горячая линия ОП · ${mLabel(S.month)}`;ws.getCell(1,1).font=XF(1,14);
+ xRow(ws,3,['Время',...D.map(String)],{bold:1});
+ xRow(ws,4,['',...D.map(wdOf)]);
+ let rn=5;
+ H.forEach((h,i)=>xRow(ws,rn++,[`${pad(h)}:00–${pad(h+1)}:00`,...D.map(d=>S.line[d]?sn(S.line[d].b[i]):'')],{fill:(v,k)=>k&&i===6&&v?'DBEAFE':k&&i===13&&v?'E0E7FF':null}));
+ xRow(ws,rn++,['Отвечает за смену 8:00–15:00',...D.map(d=>S.line[d]?sn(S.line[d].am):'')],{bold:1,wrap:1});
+ xRow(ws,rn++,['Ответственный за день и смену 15:00–22:00',...D.map(d=>S.line[d]?sn(S.line[d].pm):'')],{bold:1,wrap:1});
+ xRow(ws,rn++,['Ночь 22:00–08:00',...D.map(d=>{const x=nightOf(d);return x?short(x.n):''})],{bold:1,wrap:1});
+ ws.getColumn(1).width=28;D.forEach((_,i)=>ws.getColumn(2+i).width=14);
+ ws.views=[{state:'frozen',xSplit:1,ySplit:4}];
+ const w2=wb.addWorksheet('Часы на линии');
+ xRow(w2,1,['Сотрудник','Грейд','Ветка','Часов на линии','Отвечает за смену 8–15, дней','Ответственный за день, дней'],{bold:1,left:3,wrap:1});
+ let r2=2;roster().filter(p=>t[p.id]||rc[p.id]||onLine(p)).forEach(p=>xRow(w2,r2++,[p.n,p.g,teamOf(p)?.name||'',t[p.id]||0,
+  days().filter(d=>S.line[d]&&S.line[d].am===p.id).length,days().filter(d=>S.line[d]&&S.line[d].pm===p.id).length],{left:3}));
+ [26,16,24,14,16,16].forEach((w,i)=>w2.getColumn(i+1).width=w);w2.views=[{state:'frozen',ySplit:1}];
+ await xSave(wb,`Горячая_линия_ОП_АП_${S.month}.xlsx`)}
+function XlBtn({run}){
+ const [busy,setBusy]=useState(false);
+ const go=async()=>{if(busy)return;setBusy(true);try{await run();toast('Файл скачан')}catch(e){console.error(e);toast('Не удалось собрать файл. Проверьте интернет и попробуйте ещё раз.')}setBusy(false)};
+ return html`<button onClick=${go} disabled=${busy} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[40px] disabled:opacity-60'}><${Ic} n="Download" s=${16}/>${busy?'Готовлю файл…':'Скачать Excel'}</button>`;
 }
 
 
