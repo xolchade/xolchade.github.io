@@ -586,8 +586,10 @@ function Team(){
  useEffect(()=>{const ro=new ResizeObserver(()=>{if(inner.current&&box.current)setDim({w:inner.current.offsetWidth,h:inner.current.offsetHeight,cw:box.current.clientWidth})});
   inner.current&&ro.observe(inner.current);box.current&&ro.observe(box.current);return()=>ro.disconnect()},[]);
  const centered=useRef(false);
- useEffect(()=>{const b=box.current;if(!b||!dim.w||centered.current)return;centered.current=true;if(b.scrollWidth>b.clientWidth)b.scrollLeft=(b.scrollWidth-b.clientWidth)/2},[dim.w]);
- const fit=dim.w?Math.max(.5,Math.min(1,(dim.cw-8)/dim.w)):1;const sc=z??fit;
+ const pan=e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[draggable=true],button,a,input,select'))return;const b=box.current,x0=e.clientX,y0=e.clientY,l0=b.scrollLeft,t0=b.scrollTop;
+  const mv=ev=>{b.scrollLeft=l0-(ev.clientX-x0);b.scrollTop=t0-(ev.clientY-y0)};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+ useEffect(()=>{const b=box.current;if(!b||!dim.w||centered.current)return;requestAnimationFrame(()=>{centered.current=true;if(b.scrollWidth>b.clientWidth)b.scrollLeft=(b.scrollWidth-b.clientWidth)/2})},[dim.w]);
+ const fit=dim.w?Math.max(.25,Math.min(1,(dim.cw-8)/dim.w)):1;const sc=z==='fit'?fit:z??(fit>=.6?fit:.72);
  const drop=(kind,id)=>{
   if(!drag)return null;
   if(drag.kind==='person'){const p=P(drag.id);if(!p)return null;
@@ -617,13 +619,13 @@ function Team(){
     ${!ws||!onLine(p)||p.no8?html`<div className="flex flex-wrap justify-center gap-1 mt-1">${!ws?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-slate-400/10 text-slate-300 ring-1 ring-slate-400/25">не в графике</span>`:!onLine(p)?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-amber-400/15 text-amber-200 ring-1 ring-amber-400/30">не на линии</span>`:null}${ws&&p.no8?html`<span className="rounded-full px-1.5 py-px text-[10.5px] bg-slate-400/10 text-slate-300 ring-1 ring-slate-400/25">не на 8:00</span>`:null}</div>`:null}
     ${acts([['Pencil','Изменить',()=>setDlg({kind:'person',id:p.id})],['UserPlus','Добавить подчинённого',()=>setDlg({kind:'newPerson',team:p.team,mgr:p.id})]])}
    </div>`};
- // ветвление: у кого есть подчинённые — отдельная ветка; одиночки одного уровня — столбиком, чтобы схема не уезжала вширь
- const branch=(people,teams)=>{const br=people.filter(p=>subsOf(p).length),lv=people.filter(p=>!subsOf(p).length);
+ // под ВС каждый сотрудник — своя ветка; под сотрудником несколько подчинённых без своих подчинённых — столбиком
+ const branch=(people,teams,stack)=>{const br=stack?people.filter(p=>subsOf(p).length):people,lv=stack?people.filter(p=>!subsOf(p).length):[];
   const items=[...br.map(personLi),...teams.map(teamLi)];
   if(lv.length===1)items.push(personLi(lv[0]));
   else if(lv.length>1)items.push(html`<li key=${'st'+lv[0].id}><div className="org-stack">${lv.map(personCard)}</div></li>`);
   return items.length?html`<ul>${items}</ul>`:null};
- const personLi=p=>html`<li key=${p.id}>${personCard(p)}${branch(subsOf(p),[])}</li>`;
+ const personLi=p=>html`<li key=${p.id}>${personCard(p)}${branch(subsOf(p),[],true)}</li>`;
  const teamLi=t=>{const x=dnd('team',t.id);const top=topOf(t.id);const ch=kids(t.id);const n=S.people.filter(p=>p.team===t.id).length;
   return html`<li key=${t.id}>
    <div ...${x.props} className=${'relative w-[190px] glass rounded-2xl px-3 py-3 text-center transition-all duration-150'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
@@ -633,7 +635,7 @@ function Team(){
     <div className="text-[12px] text-sky-200/80 leading-snug">${t.name}</div>
     ${acts([['Pencil','Изменить ветку',()=>setDlg({kind:'team',id:t.id})],['UserPlus','Добавить сотрудника',()=>setDlg({kind:'newPerson',team:t.id})],['FolderPlus','Добавить вложенную ветку',()=>setDlg({kind:'newTeam',parent:t.id})]])}
    </div>
-   ${top.length||ch.length?branch(top,ch):ed?html`<ul><li><button onClick=${()=>setDlg({kind:'newPerson',team:t.id})} className="w-[160px] min-h-[44px] rounded-xl border border-dashed border-sky-400/30 text-[13px] text-sky-200/80 hover:text-white hover:border-sky-400/60">+ Сотрудник</button></li></ul>`:null}
+   ${top.length||ch.length?branch(top,ch,false):ed?html`<ul><li><button onClick=${()=>setDlg({kind:'newPerson',team:t.id})} className="w-[160px] min-h-[44px] rounded-xl border border-dashed border-sky-400/30 text-[13px] text-sky-200/80 hover:text-white hover:border-sky-400/60">+ Сотрудник</button></li></ul>`:null}
   </li>`};
  const rx=dnd('root','root');const all=[...kids(''),...S.teams.filter(t=>t.parent&&!S.teams.some(u=>u.id===t.parent))];
  const zb=(icon,lab,fn,act)=>html`<button onClick=${fn} title=${lab} aria-label=${lab} className=${'grid place-items-center w-9 h-9 rounded-lg transition-colors '+(act?'bg-[#00A3FF]/20 text-white':'text-sky-200/80 hover:text-white hover:bg-sky-400/10')}><${Ic} n=${icon} s=${17}/></button>`;
@@ -644,8 +646,8 @@ function Team(){
     <p className="text-[14px] text-[#8A9AB5] mt-1">${S.people.length} сотрудников · ${nT} ${wT} · в графике ${S.people.filter(p=>p.ws!==false).length}</p></div>
    <div className="flex flex-wrap items-center gap-2">
     <div className="glass inline-flex items-center gap-0.5 p-1 rounded-xl">
-     ${zb('ZoomOut','Мельче',()=>setZ(Math.max(.3,+(sc-.1).toFixed(2))))}
-     <button onClick=${()=>setZ(null)} title="Вписать в экран" className=${'mono min-w-[58px] h-9 px-2 rounded-lg text-[13px] '+(z==null?'bg-[#00A3FF]/20 text-white':'text-sky-200/80 hover:text-white hover:bg-sky-400/10')}>${Math.round(sc*100)}%</button>
+     ${zb('ZoomOut','Мельче',()=>setZ(Math.max(.25,+(sc-.1).toFixed(2))))}
+     <button onClick=${()=>setZ('fit')} title="Вписать в экран" className=${'mono min-w-[58px] h-9 px-2 rounded-lg text-[13px] '+(z==='fit'?'bg-[#00A3FF]/20 text-white':'text-sky-200/80 hover:text-white hover:bg-sky-400/10')}>${Math.round(sc*100)}%</button>
      ${zb('ZoomIn','Крупнее',()=>setZ(Math.min(1.4,+(sc+.1).toFixed(2))))}
     </div>
     ${can?html`<button onClick=${()=>{setEdit(!edit);setDrag(null)}} className=${edit?btnMain:btnGlass}><${Ic} n=${edit?'Check':'Pencil'} s=${17}/>${edit?'Готово':'Редактировать'}</button>`:null}
@@ -653,8 +655,8 @@ function Team(){
   </div>
   ${ed?html`<div className="mt-4 grid gap-1 rounded-xl border border-sky-400/20 bg-[#00A3FF]/5 px-4 py-3 text-[13px] text-sky-100/90">
    <span><b className="text-white">Перетаскивайте карточки.</b> Сотрудника на ВС — перевести в его ветку. Сотрудника на сотрудника — сделать подчинённым. Ветку на ветку — вложить, ветку на отдел — вынести наверх.</span>
-   <span className="text-[#8A9AB5]">Карандаш — изменить, удалить, поменять порядок. Все изменения сразу видны в графике работы. С телефона всё делается через карандаш.</span></div>`:null}
-  <div ref=${box} className="mt-6 overflow-auto pb-3 max-h-[78vh]">
+   <span className="text-[#8A9AB5]">Пустое место схемы можно тянуть мышью, чтобы листать. Карандаш — изменить, удалить, поменять порядок. Все изменения сразу видны в графике работы. С телефона всё делается через карандаш.</span></div>`:null}
+  <div ref=${box} onPointerDown=${pan} className="mt-6 overflow-auto pb-3 max-h-[78vh] cursor-grab active:cursor-grabbing select-none">
    <div style=${{width:dim.w*sc||'auto',height:dim.h*sc||'auto',margin:'0 auto'}}>
     <div ref=${inner} className="org" style=${{transform:`scale(${sc})`,transformOrigin:'0 0',width:'max-content'}}>
      <ul><li>
