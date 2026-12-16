@@ -202,7 +202,7 @@ const guard=async f=>{if(!st.db||!st.live)return;try{await f()}catch(e){toast('�
 const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm}))};
 const saveShift=pid=>{const m=S.month,s={...(S.sh[pid]||{})};return guard(()=>st.db.doc(`sh/${m}_${pid}`).set({m,p:pid,s}))};
 const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',hl:p.hl!==false,no8:!!p.no8}));
-const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead||'',touch:t.touch||'1к',parent:t.parent||''}));
+const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead||'',role:t.role||'ВС',touch:t.touch||'1к',parent:t.parent||''}));
 const saveOrg=()=>guard(()=>st.db.doc('org/root').set({name:S.org.name,head:S.org.head}));
 const delDoc=path=>guard(()=>st.db.doc(path).delete());
 const newId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -514,8 +514,8 @@ function OrgDialog({d,close}){
  const t=d.kind==='team'?S.teams.find(x=>x.id===d.id):null;
  const p=d.kind==='person'?P(d.id):null;
  const init=()=>d.kind==='root'?{name:S.org.name||'',head:S.org.head||''}
-  :t?{name:t.name,lead:t.lead||'',touch:t.touch||'1к',parent:t.parent||''}
-  :d.kind==='newTeam'?{name:'',lead:'',touch:(S.teams.find(x=>x.id===d.parent)||{}).touch||'1к',parent:d.parent||''}
+  :t?{name:t.name,lead:t.lead||'',role:t.role||'ВС',touch:t.touch||'1к',parent:t.parent||''}
+  :d.kind==='newTeam'?{name:'',lead:'',role:'ВС',touch:(S.teams.find(x=>x.id===d.parent)||{}).touch||'1к',parent:d.parent||''}
   :p?{n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',ws:p.ws!==false,hl:p.hl!==false,no8:!!p.no8}
   :{n:'',g:GRADES[1],team:d.team||'',mgr:d.mgr||'',ws:true,hl:false,no8:false};
  const [f,setF]=useState(init);const [sure,setSure]=useState(false);
@@ -529,8 +529,8 @@ function OrgDialog({d,close}){
  const ok=d.kind==='root'?f.name.trim():isT?f.name.trim():f.n.trim()&&f.team;
  const save=()=>{if(!ok)return;
   if(d.kind==='root'){S.org={name:f.name.trim(),head:f.head.trim()};saveOrg()}
-  else if(t){const np=f.parent;Object.assign(t,{name:f.name.trim(),lead:f.lead.trim(),touch:f.touch});if((t.parent||'')!==np)moveT(t,np);else saveTeam(t)}
-  else if(d.kind==='newTeam'){const n={id:newId('t'),name:f.name.trim(),lead:f.lead.trim(),touch:f.touch,parent:f.parent,o:Math.max(-1,...kids(f.parent).map(x=>x.o||0))+1};S.teams.push(n);saveTeam(n);toast('Ветка добавлена: '+n.name)}
+  else if(t){const np=f.parent;Object.assign(t,{name:f.name.trim(),lead:f.lead.trim(),role:f.role,touch:f.touch});if((t.parent||'')!==np)moveT(t,np);else saveTeam(t)}
+  else if(d.kind==='newTeam'){const n={id:newId('t'),name:f.name.trim(),lead:f.lead.trim(),role:f.role,touch:f.touch,parent:f.parent,o:Math.max(-1,...kids(f.parent).map(x=>x.o||0))+1};S.teams.push(n);saveTeam(n);toast('Ветка добавлена: '+n.name)}
   else if(p){const mgr=mgrs.some(x=>x.id===f.mgr)?f.mgr:'';Object.assign(p,{n:f.n.trim(),g:f.g,ws:f.ws,hl:f.hl,no8:f.no8});if(p.team!==f.team||(p.mgr||'')!==mgr)moveP(p,f.team,mgr);else savePerson(p)}
   else{const mgr=mgrs.some(x=>x.id===f.mgr)?f.mgr:'';const sib=mgr?S.people.filter(x=>x.mgr===mgr):topOf(f.team);
    const n={id:newId('p'),n:f.n.trim(),g:f.g,team:f.team,mgr,ws:f.ws,hl:f.hl,no8:f.no8,o:Math.max(-1,...sib.map(x=>x.o||0))+1};S.people.push(n);savePerson(n);toast(n.ws?`Добавлен: ${n.n}. В графике — пустая строка, заполните смены`:'Добавлен: '+n.n)}
@@ -549,9 +549,12 @@ function OrgDialog({d,close}){
     <button onClick=${close} aria-label="Закрыть" className=${ORG_BTN}><${Ic} n="X" s=${18}/></button></div>
    <div className="grid gap-3.5">
     ${d.kind==='root'?html`${L('Название',html`<input type="text" value=${f.name} onInput=${set('name')} className=${field+' text-[16px]'}/>`)}
-     ${L('Руководитель отдела',html`<input type="text" value=${f.head} onInput=${set('head')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}`:null}
+     ${L('ГС',html`<input type="text" value=${f.head} onInput=${set('head')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}`:null}
     ${isT?html`${L('Название ветки',html`<input type="text" value=${f.name} onInput=${set('name')} placeholder="Например, 1 касание · модуль 3" className=${field+' text-[16px]'}/>`)}
-     ${L('Руководитель ветки',html`<input type="text" value=${f.lead} onInput=${set('lead')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}
+     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+      ${L('Руководитель ветки',html`<input type="text" value=${f.lead} onInput=${set('lead')} placeholder="Фамилия И. О." className=${field+' text-[16px]'}/>`)}
+      ${L('Должность',html`<select value=${f.role} onChange=${set('role')} className=${field}>${['ВС','ИО ВС'].map(x=>html`<option key=${x}>${x}</option>`)}</select>`)}
+     </div>
      <div className="grid grid-cols-2 gap-3">
       ${L('Касание',html`<select value=${f.touch} onChange=${set('touch')} className=${field}>${TOUCH.map(x=>html`<option key=${x}>${x}</option>`)}</select>`)}
       ${L('Входит в',html`<select value=${f.parent} onChange=${set('parent')} className=${field}><option value="">${S.org.name||'Отдел'}</option>${treeOpts(skipT).map(o=>html`<option key=${o.id} value=${o.id}>${o.label}</option>`)}</select>`)}
@@ -589,7 +592,7 @@ function Team(){
  const pan=e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[draggable=true],button,a,input,select'))return;const b=box.current,x0=e.clientX,y0=e.clientY,l0=b.scrollLeft,t0=b.scrollTop;
   const mv=ev=>{b.scrollLeft=l0-(ev.clientX-x0);b.scrollTop=t0-(ev.clientY-y0)};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
  useEffect(()=>{const b=box.current;if(!b||!dim.w||centered.current)return;requestAnimationFrame(()=>{centered.current=true;if(b.scrollWidth>b.clientWidth)b.scrollLeft=(b.scrollWidth-b.clientWidth)/2})},[dim.w]);
- const fit=dim.w?Math.max(.25,Math.min(1,(dim.cw-8)/dim.w)):1;const sc=z==='fit'?fit:z??(fit>=.6?fit:.72);
+ const fit=dim.w?Math.max(.25,Math.min(1,(dim.cw-8)/dim.w)):1;const sc=z==='fit'?fit:z??(fit>=.55?fit:.72);
  const drop=(kind,id)=>{
   if(!drag)return null;
   if(drag.kind==='person'){const p=P(drag.id);if(!p)return null;
@@ -630,7 +633,7 @@ function Team(){
   return html`<li key=${t.id}>
    <div ...${x.props} className=${'relative w-[190px] glass rounded-2xl px-3 py-3 text-center transition-all duration-150'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
     ${grip}
-    <div className="flex items-center justify-center gap-1.5"><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-[#00A3FF]/20 text-sky-100 ring-1 ring-sky-400/35">ВС</span><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-slate-400/10 text-slate-200 ring-1 ring-slate-400/25">${t.touch||'—'}</span><span className="mono text-[11px] text-[#8A9AB5]">${n} чел.</span></div>
+    <div className="flex items-center justify-center gap-1.5"><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-[#00A3FF]/20 text-sky-100 ring-1 ring-sky-400/35">${t.role||'ВС'}</span><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-slate-400/10 text-slate-200 ring-1 ring-slate-400/25">${t.touch||'—'}</span><span className="mono text-[11px] text-[#8A9AB5]">${n} чел.</span></div>
     <div className="mt-1.5 text-[15.5px] font-semibold text-white leading-snug">${t.lead||'Руководитель не указан'}</div>
     <div className="text-[12px] text-sky-200/80 leading-snug">${t.name}</div>
     ${acts([['Pencil','Изменить ветку',()=>setDlg({kind:'team',id:t.id})],['UserPlus','Добавить сотрудника',()=>setDlg({kind:'newPerson',team:t.id})],['FolderPlus','Добавить вложенную ветку',()=>setDlg({kind:'newTeam',parent:t.id})]])}
@@ -661,9 +664,9 @@ function Team(){
     <div ref=${inner} className="org" style=${{transform:`scale(${sc})`,transformOrigin:'0 0',width:'max-content'}}>
      <ul><li>
       <div ...${rx.props} className=${'relative w-[280px] rounded-2xl px-5 py-4 text-center bg-[#00A3FF]/12 ring-1 ring-sky-400/40 glow transition-all'+ring(rx)}>
-       <span className="mx-auto mb-2 grid place-items-center w-10 h-10 rounded-xl bg-[#00A3FF]/20 text-sky-200"><${Ic} n="Building2" s=${20}/></span>
-       <div className="text-[18px] font-semibold text-white">${S.org.name||'Отдел'}</div>
-       <div className="text-[14px] text-sky-200/90 mt-0.5">${S.org.head||(ed?'Руководитель не указан':'')}</div>
+       <span className="inline-block rounded-md px-2 py-0.5 text-[12px] font-semibold bg-[#00A3FF]/25 text-white ring-1 ring-sky-400/40">ГС</span>
+       <div className="mt-1.5 text-[19px] font-semibold text-white">${S.org.head||(ed?'ГС не указан':'')}</div>
+       <div className="text-[13px] text-sky-200/90 mt-0.5">${S.org.name||'Отдел'}</div>
        ${ed?html`<div className="flex justify-center gap-1 mt-2">
         <button onClick=${()=>setDlg({kind:'root'})} title="Изменить отдел" aria-label="Изменить отдел" className=${ORG_BTN}><${Ic} n="Pencil" s=${16}/></button>
         <button onClick=${()=>setDlg({kind:'newTeam',parent:''})} title="Добавить ветку" aria-label="Добавить ветку" className=${ORG_BTN}><${Ic} n="FolderPlus" s=${16}/></button></div>`:null}
