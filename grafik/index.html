@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060913">
 <title>График ОП АП</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -10,13 +11,47 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
 <style>
-:root{color-scheme:dark;--bg:#060913;--glass:rgba(15,23,42,.65);--edge:rgba(56,189,248,.2);--cy:#00A3FF;--sky:#38BDF8;--ink:#E6EDF7;--mute:#8A9AB5;--amb:#F5B544;--em:#34D399;--bad:#FB7185}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#060913;--glass:rgba(15,23,42,.65);--panel:rgba(10,17,32,.88);--edge:rgba(56,189,248,.2);--cy:#00A3FF;--sky:#38BDF8;--ink:#E6EDF7;--mute:#8A9AB5;--amb:#F5B544;--em:#34D399;--bad:#FB7185;--safe-b:env(safe-area-inset-bottom,0px)}
+/* в слоях: утилиты Tailwind (min-w-*, border-*) должны перебивать базу */
+@layer base{*{box-sizing:border-box;min-width:0}}
 html,body{background:var(--bg);color:var(--ink)}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@layer components{
 .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 50px -20px rgba(0,0,0,.7),0 0 0 1px rgba(0,163,255,.03)}
 .glow{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 24px -6px rgba(0,163,255,.55)}
+/* рабочие поверхности: плотная подложка, фон сквозь цифры не просвечивает */
+.panel{background:var(--panel);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);border:1px solid rgba(56,189,248,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 28px 60px -28px rgba(0,0,0,.9)}
+.solid{background:#0a1120;border:1px solid rgba(56,189,248,.26)}
+}
+/* живой индикатор */
+.live-dot{width:8px;height:8px;border-radius:50%;background:#34D399;animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.65)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+/* 3D-переход вкладок */
+.anim-tab{animation:tabIn .45s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 0}
+@keyframes tabIn{from{opacity:0;transform:perspective(1400px) rotateX(7deg) translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+/* назначение смены / дежурного */
+.anim-pop{animation:pop .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(56,189,248,.85)}55%{transform:scale(1.12)}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(56,189,248,0)}}
+.anim-row{animation:rowIn .6s ease-out}
+@keyframes rowIn{0%{background:rgba(56,189,248,.35)}100%{background:transparent}}
+/* карточки-статы: блик и переворот */
+.flip{perspective:1000px}
+.flip-inner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.flip-inner>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-inner>:first-child{height:100%}
+.flip-back{position:absolute;inset:0;transform:rotateY(180deg);overflow-y:auto}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(240px circle at var(--px,50%) var(--py,50%),rgba(125,211,252,.20),transparent 60%)}
+@media (hover:hover){.tilt:hover .shine{opacity:1}}
+/* всплывающие окна */
+.card3d{animation:card3d .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes card3d{from{opacity:0;transform:perspective(1100px) rotateY(-18deg) translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.sheet{animation:sheetIn .3s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+.fade{animation:fadeIn .2s ease-out both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pb-safe{padding-bottom:calc(10px + var(--safe-b))}
 select{color-scheme:dark}
 ::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.25);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
@@ -26,11 +61,26 @@ select{color-scheme:dark}
 <body>
 
 <style>
-#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:900px}
-#bg .plane{position:absolute;left:-50%;right:-50%;top:38%;height:140%;transform-origin:50% 0;transform:rotateX(72deg) rotateZ(calc(var(--mx,0)*4deg)) translateX(calc(var(--mx,0)*-30px));background-image:linear-gradient(rgba(56,189,248,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.22) 1px,transparent 1px);background-size:64px 64px;animation:drift 18s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 55%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 55%,transparent);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-@keyframes drift{to{background-position:0 64px,0 0}}
-#bg .sky{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 30%,rgba(0,163,255,.16),transparent 70%),radial-gradient(40% 30% at 85% 10%,rgba(56,189,248,.10),transparent 70%)}
-#bg svg{position:absolute;inset:0;width:100%;height:60%;transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*8px));transition:transform .6s cubic-bezier(.2,.7,.2,1);opacity:.55}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1000px;background:radial-gradient(120% 80% at 50% 0%,#0b1430 0%,#060913 55%,#04060d 100%)}
+#bg .neb{position:absolute;inset:-25%;translate:calc(var(--mx,0)*-14px) calc(var(--my,0)*-10px);transition:translate .8s cubic-bezier(.2,.7,.2,1)}
+#bg .neb i{position:absolute;border-radius:50%;filter:blur(40px);animation:nebula 46s ease-in-out infinite alternate}
+#bg .neb i:nth-child(1){left:8%;top:10%;width:46%;height:40%;background:radial-gradient(closest-side,rgba(67,56,202,.42),rgba(49,46,129,.18) 55%,transparent)}
+#bg .neb i:nth-child(2){left:52%;top:4%;width:40%;height:34%;background:radial-gradient(closest-side,rgba(0,163,255,.30),rgba(0,163,255,.08) 60%,transparent);animation-duration:58s;animation-delay:-20s}
+#bg .neb i:nth-child(3){left:30%;top:48%;width:54%;height:36%;background:radial-gradient(closest-side,rgba(56,189,248,.14),transparent);animation-duration:64s;animation-delay:-8s}
+#bg .neb i:nth-child(4){left:-6%;top:58%;width:42%;height:40%;background:radial-gradient(closest-side,rgba(30,27,75,.55),transparent);animation-duration:72s}
+@keyframes nebula{from{transform:translate(0,0) scale(1) rotate(0deg)}to{transform:translate(4%,-3%) scale(1.12) rotate(8deg)}}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+#bg .orb{position:absolute;left:50%;top:64%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(74deg + var(--my,0)*-5deg)) rotateY(calc(var(--mx,0)*7deg));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#bg .ring{position:absolute;left:0;top:0;border-radius:50%;border:1px solid rgba(56,189,248,.16);transform:translate(-50%,-50%);animation:spin 90s linear infinite}
+#bg .ring::after{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 12px 2px rgba(56,189,248,.8)}
+#bg .ring:nth-child(1){width:58vmax;height:58vmax;border-color:rgba(56,189,248,.22)}
+#bg .ring:nth-child(2){width:92vmax;height:92vmax;animation-duration:140s;animation-direction:reverse;border-style:dashed;border-color:rgba(56,189,248,.12)}
+#bg .ring:nth-child(3){width:132vmax;height:132vmax;animation-duration:220s;border-color:rgba(99,102,241,.14)}
+#bg .ring:nth-child(3)::after{background:#c7d2fe;box-shadow:0 0 12px 2px rgba(129,140,248,.7)}
+#bg .core{position:absolute;left:0;top:0;width:30vmax;height:30vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,163,255,.22),rgba(0,163,255,.06) 60%,transparent)}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+#bg .plane{position:absolute;left:-50%;right:-50%;top:52%;height:120%;transform-origin:50% 0;transform:rotateX(76deg) rotateZ(calc(var(--mx,0)*3deg));background-image:linear-gradient(rgba(56,189,248,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.13) 1px,transparent 1px);background-size:72px 72px;animation:drift 22s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 50%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 50%,transparent);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+@keyframes drift{to{background-position:0 72px,0 0}}
 #root{position:relative;z-index:1}
 .org ul{display:flex;justify-content:center;position:relative;padding:28px 0 0;margin:0}
 .org>ul{padding-top:0;width:max-content;min-width:100%}
@@ -56,19 +106,10 @@ select{color-scheme:dark}
 .boot h1{color:var(--ink);font-size:40px;margin:0 0 6px;letter-spacing:-.02em}
 </style>
 <div id="bg" aria-hidden="true">
- <div class="sky"></div>
- <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
-  <g stroke="rgba(56,189,248,.35)" stroke-width="1" fill="none">
-   <path d="M90 120 L260 70 L420 150 L600 90 L780 160 L960 80 L1110 140"/>
-   <path d="M260 70 L300 240 L420 150 M600 90 L640 260 L780 160 M960 80 L940 250 L1110 140"/>
-   <path d="M300 240 L470 300 L640 260 L820 320 L940 250"/>
-   <path d="M150 300 L300 240 M470 300 L520 420 M820 320 L880 430"/>
-  </g>
-  <g fill="#38BDF8">
-   <circle cx="90" cy="120" r="2.5"/><circle cx="260" cy="70" r="3"/><circle cx="420" cy="150" r="2.5"/><circle cx="600" cy="90" r="3.5"/><circle cx="780" cy="160" r="2.5"/><circle cx="960" cy="80" r="3"/><circle cx="1110" cy="140" r="2.5"/><circle cx="300" cy="240" r="2.5"/><circle cx="640" cy="260" r="3"/><circle cx="940" cy="250" r="2.5"/><circle cx="470" cy="300" r="2"/><circle cx="820" cy="320" r="2"/><circle cx="150" cy="300" r="2"/><circle cx="520" cy="420" r="2"/><circle cx="880" cy="430" r="2"/>
-  </g>
- </svg>
+ <div class="neb"><i></i><i></i><i></i><i></i></div>
+ <canvas id="stars"></canvas>
  <div class="plane"></div>
+ <div class="orb"><div class="core"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
 </div>
 
 <div id="root"><div class="boot"><h1>График ОП АП</h1>Смены и горячая линия. Загружаю…</div></div>
@@ -94,12 +135,21 @@ const CODES=['У','В','ПД','Н','Отсып','-','Адм','Отс','Р'];
 const GRADES=['Специалист','Мл. специалист','Ведущий специалист','Стажёр'];
 const TOUCH=['1к','2к','3к','другое'];
 const pad=n=>String(n).padStart(2,'0');
-const td=new Date();const TODAY_M=`${td.getFullYear()}-${pad(td.getMonth()+1)}`;const TODAY_D=td.getDate();
+// «сегодня» обновляется по таймеру и при возврате во вкладку (tickToday)
+const nowMD=()=>{const td=new Date();return[`${td.getFullYear()}-${pad(td.getMonth()+1)}`,td.getDate()]};
+let [TODAY_M,TODAY_D]=nowMD();
 
 const S={month:TODAY_M,teams:[],people:[],sh:{},line:{},org:{name:'Отдел продаж АП',head:''}};
-const st={db:null,canEdit:false,live:false,undo:null,note:'',toast:'',listeners:new Set(),pending:false};
-function emit(){const a=document.activeElement;if(a&&(a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type==='text'))&&st.busyFocus){st.pending=true;return}st.listeners.forEach(f=>f())}
-document.addEventListener('focusout',()=>{if(st.pending){st.pending=false;setTimeout(()=>st.listeners.forEach(f=>f()),0)}});
+const st={db:null,canEdit:false,live:false,undo:null,note:'',toast:'',listeners:new Set(),pending:false,busyFocus:false,rt:'wait',sync:0,focus:null,card:null,lf:{touch:'all',bad:false}};
+const flush=()=>{st.pending=false;st.listeners.forEach(f=>f())};
+// пока открыт выпадающий список, перерисовку откладываем: realtime не сбросит выбор
+function emit(){if(st.busyFocus){const a=document.activeElement;if(a&&a.tagName==='SELECT'){st.pending=true;return}st.busyFocus=false}flush()}
+document.addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='SELECT')st.busyFocus=true});
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('select'))st.busyFocus=true},true);
+document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='SELECT'){st.busyFocus=false;if(st.pending)setTimeout(flush,0)}});
+document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT'){st.busyFocus=false;if(st.pending)setTimeout(flush,0)}},true);
+// подсветка свежих правок (микро-анимация)
+const FL=new Map();const flash=k=>FL.set(k,Date.now()+900);const isFl=k=>{const t=FL.get(k);if(!t)return false;if(t<Date.now()){FL.delete(k);return false}return true};
 
 const ym=m=>m.split('-').map(Number);
 const nDays=m=>{const[y,mo]=ym(m);return new Date(y,mo,0).getDate()};
@@ -136,7 +186,8 @@ const onLine=p=>p&&p.hl!==false&&p.ws!==false;
 const elig=(p,d,h)=>onLine(p)&&onShift(code(p.id,d),h)&&ok3(p,d)&&!(h===8&&p.no8);
 const blank=()=>({b:H.map(()=>''),am:'',pm:''});
 const line=d=>S.line[d]||(S.line[d]=blank());
-const nightOf=d=>S.people.find(p=>inWS(p)&&code(p.id,d)==='Н');
+const nightsOf=d=>S.people.filter(p=>inWS(p)&&code(p.id,d)==='Н');
+const nightNames=(d,f=x=>x.n)=>nightsOf(d).map(f).join(', ');
 const amOk=(p,d)=>spec(p)&&onLine(p)&&ok3(p,d)&&['У','ПД'].includes(code(p.id,d));
 const pmOk=(p,d)=>spec(p)&&onLine(p)&&ok3(p,d)&&code(p.id,d)==='В';
 
@@ -201,7 +252,7 @@ function solve(d,keep){
 const guard=async f=>{if(!st.db||!st.live)return;try{await f()}catch(e){toast('Не сохранилось: нет прав на изменение или нет связи')}};
 const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm}))};
 const saveShift=pid=>{const m=S.month,s={...(S.sh[pid]||{})};return guard(()=>st.db.doc(`sh/${m}_${pid}`).set({m,p:pid,s}))};
-const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',hl:p.hl!==false,no8:!!p.no8}));
+const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',ws:p.ws!==false,hl:p.hl!==false,no8:!!p.no8}));
 const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead||'',role:t.role||'ВС',touch:t.touch||'1к',parent:t.parent||''}));
 const saveOrg=()=>guard(()=>st.db.doc('org/root').set({name:S.org.name,head:S.org.head}));
 const delDoc=path=>guard(()=>st.db.doc(path).delete());
@@ -233,14 +284,14 @@ function makeDb(){
  const watchers=new Set();
  sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
   const c=(pl.new&&pl.new.coll)||(pl.old&&pl.old.coll);watchers.forEach(w=>{if(!c||w.coll===c)w.kick()})
- }).subscribe(s=>{if(s==='SUBSCRIBED')watchers.forEach(w=>w.kick())});
+ }).subscribe(s=>{const was=st.rt;if(s==='SUBSCRIBED'){st.rt='live';watchers.forEach(w=>w.kick())}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(s))st.rt='off';if(was!==st.rt)emit()});
  addEventListener('focus',()=>watchers.forEach(w=>w.kick()));
  const query=(coll,f,v)=>({
   where:(f2,op,v2)=>query(coll,f2,v2),
   onSnapshot(cb,err){
    let alive=true,t=0,seq=0;
    const load=async()=>{const my=++seq;let q=sb.from('docs').select('id,data').eq('coll',coll);if(f)q=q.eq('data->>'+f,String(v));
-    const {data,error}=await q;if(!alive||my!==seq)return;if(error){err&&err(error);return}
+    const {data,error}=await q;if(!alive||my!==seq)return;if(error){err&&err(error);return}st.sync=Date.now();
     cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})};
    const w={coll,kick(){clearTimeout(t);t=setTimeout(load,150)}};watchers.add(w);load();
    return()=>{alive=false;watchers.delete(w)}}
@@ -271,36 +322,114 @@ if(sb){
 }
 const signOut=()=>sb&&sb.auth.signOut();
 function setMonth(m){S.month=m;st.undo=null;subscribeMonth();emit()}
+function tickToday(){const [m,d]=nowMD();if(m===TODAY_M&&d===TODAY_D)return false;const wasCur=S.month===TODAY_M;TODAY_M=m;TODAY_D=d;if(wasCur&&S.month!==m&&st.auth==='in')setMonth(m);else emit();return true}
+setInterval(()=>{if(!tickToday())emit()},30000); // раз в 30 с: новые сутки и «обновлено N мин назад»
+addEventListener('focus',tickToday);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickToday()});
 
-// ---- фон: реакция на мышь ----
+// ---- фон: звёздное поле (Canvas 2D), параллакс за мышью ----
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!RM&&matchMedia('(pointer:fine)').matches){let raf=0;addEventListener('mousemove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const bg=document.getElementById('bg');bg.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));bg.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))})},{passive:true})}
+const BG={mx:0,my:0,tx:0,ty:0};
+if(!RM&&matchMedia('(pointer:fine)').matches){let raf=0;addEventListener('mousemove',e=>{BG.tx=e.clientX/innerWidth-.5;BG.ty=e.clientY/innerHeight-.5;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const bg=document.getElementById('bg');bg.style.setProperty('--mx',BG.tx.toFixed(3));bg.style.setProperty('--my',BG.ty.toFixed(3))})},{passive:true})}
+(function stars(){
+ const cv=document.getElementById('stars');if(!cv||!cv.getContext)return;const cx=cv.getContext('2d');
+ let W=0,Hh=0,list=[],shot=null,sat=null,nextShot=0,nextSat=0,last=0,raf=0,on=true;
+ const TINT=['#ffffff','#ffffff','#ffffff','#bae6fd','#c7d2fe','#e0f2fe'];
+ function size(){const dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.max(60,Math.min(340,Math.round(W*Hh/4600)));
+  list=Array.from({length:n},()=>{const z=Math.random()**1.6;return{x:Math.random()*W,y:Math.random()*Hh,z,r:.4+z*1.5,a:.28+z*.62,ph:Math.random()*6.283,sp:.35+Math.random()*1.4,c:TINT[(Math.random()*TINT.length)|0]}});
+  if(RM)draw(0)}
+ function draw(t){
+  BG.mx+=(BG.tx-BG.mx)*.06;BG.my+=(BG.ty-BG.my)*.06;
+  cx.clearRect(0,0,W,Hh);
+  for(const s of list){let x=s.x-BG.mx*s.z*26,y=s.y-BG.my*s.z*18;if(x<0)x+=W;else if(x>W)x-=W;
+   const a=RM?s.a:s.a*(.62+.38*Math.sin(t*.001*s.sp+s.ph));cx.globalAlpha=a;cx.fillStyle=s.c;
+   if(s.r>1.25){cx.beginPath();cx.arc(x,y,s.r,0,6.283);cx.fill();cx.globalAlpha=a*.18;cx.beginPath();cx.arc(x,y,s.r*3.2,0,6.283);cx.fill()}
+   else cx.fillRect(x,y,s.r*1.5,s.r*1.5)}
+  if(!RM){
+   if(!shot&&t>nextShot){const fromL=Math.random()<.5;shot={x:fromL?Math.random()*W*.5:W*.5+Math.random()*W*.5,y:Math.random()*Hh*.45,vx:(fromL?1:-1)*(.55+Math.random()*.35),vy:.22+Math.random()*.18,life:0,max:1300+Math.random()*700};nextShot=t+7000+Math.random()*9000}
+   if(shot){shot.life+=16;const k=shot.life/shot.max,hx=shot.x+shot.vx*shot.life,hy=shot.y+shot.vy*shot.life,tl=110;
+    const g=cx.createLinearGradient(hx,hy,hx-shot.vx*tl,hy-shot.vy*tl);g.addColorStop(0,'rgba(224,242,254,.9)');g.addColorStop(1,'rgba(56,189,248,0)');
+    cx.globalAlpha=Math.sin(Math.PI*Math.min(1,k));cx.strokeStyle=g;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(hx-shot.vx*tl,hy-shot.vy*tl);cx.stroke();if(k>=1)shot=null}
+   if(!sat&&t>nextSat){sat={x:-20,y:Hh*(.08+Math.random()*.3),v:.045+Math.random()*.03,dy:(Math.random()-.5)*.012};nextSat=t+26000+Math.random()*20000}
+   if(sat){sat.x+=sat.v*16;sat.y+=sat.dy*16;cx.globalAlpha=.75;cx.fillStyle='#e2e8f0';cx.fillRect(sat.x,sat.y,1.6,1.6);if(((t/600)|0)%2){cx.globalAlpha=.9;cx.fillStyle='#f87171';cx.fillRect(sat.x+2.5,sat.y-.5,1.4,1.4)}if(sat.x>W+20)sat=null}}
+  cx.globalAlpha=1}
+ function loop(t){raf=requestAnimationFrame(loop);if(!on||t-last<33)return;last=t;draw(t)}
+ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,150)});
+ document.addEventListener('visibilitychange',()=>{on=!document.hidden});
+ size();if(!RM){nextShot=performance.now()+3000;nextSat=performance.now()+9000;raf=requestAnimationFrame(loop)}
+})();
 
 // ================= интерфейс =================
-const {createElement:h,useState,useEffect,useReducer,useRef}=React;
+const {createElement:h,useState,useEffect,useReducer,useRef,useLayoutEffect}=React;
 const html=htm.bind(h);
 const I=window.LucideReact||{};
 const Ic=({n,s=18,c=''})=>I[n]?h(I[n],{size:s,strokeWidth:1.75,className:c,'aria-hidden':true}):null;
 const short=n=>{const p=String(n||'').split(' ');return p.length>1?p[0]+' '+p[1][0]+'.':n};
-const CODE={'У':['утро 8–17','bg-sky-400/15 text-sky-200 ring-sky-400/30'],'В':['вечер 13–22','bg-indigo-400/20 text-indigo-200 ring-indigo-400/30'],'ПД':['полный день 8–20','bg-teal-400/20 text-teal-100 ring-teal-300/40'],'Н':['ночь 22–08','bg-[#00A3FF]/25 text-white ring-[#00A3FF]/60'],'Отсып':['отсыпной','bg-slate-400/10 text-slate-400 ring-slate-400/15'],'-':['выходной','bg-slate-400/5 text-slate-500 ring-slate-400/10'],'Адм':['админ. день','bg-amber-400/20 text-amber-200 ring-amber-400/40'],'Отс':['отпуск, больничный','bg-rose-400/15 text-rose-200 ring-rose-400/30'],'Р':['рабочий день (старый график, до 09.12)','bg-slate-300/10 text-slate-200 ring-slate-300/25'],'':['не заполнено','bg-transparent text-slate-600 ring-slate-500/15']};
+// плашки смен: подпись и классы (контраст усилен для У, В, ПД, Н)
+const CODE={'У':['утро 8–17','bg-sky-400/25 text-sky-50 ring-sky-300/55'],'В':['вечер 13–22','bg-indigo-400/30 text-indigo-50 ring-indigo-300/55'],'ПД':['полный день 8–20','bg-teal-400/30 text-teal-50 ring-teal-300/60'],'Н':['ночь 22–08','bg-[#00A3FF]/50 text-white ring-[#38BDF8]/80'],'Отсып':['отсыпной','bg-slate-400/10 text-slate-300 ring-slate-400/25'],'-':['выходной','bg-slate-400/5 text-slate-400 ring-slate-400/20'],'Адм':['админ. день','bg-amber-400/25 text-amber-100 ring-amber-300/50'],'Отс':['отпуск, больничный','bg-rose-400/20 text-rose-100 ring-rose-300/45'],'Р':['рабочий день (старый график, до 09.12)','bg-slate-300/15 text-slate-100 ring-slate-300/35'],'':['не заполнено','bg-transparent text-slate-500 ring-slate-500/20']};
 const btn='inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl transition-colors';
 const btnMain=btn+' bg-[#00A3FF] hover:bg-[#38BDF8] text-white font-semibold glow';
 const btnGlass=btn+' glass hover:border-sky-400/60 text-white';
-const field='min-h-[40px] rounded-lg bg-slate-950/60 border border-sky-400/20 px-3 text-[15px] text-white hover:border-sky-400/50 focus:border-[#00A3FF] transition-colors';
-const label=(icon,t)=>html`<div className="text-[13px] text-sky-300/80 flex items-center gap-1.5"><${Ic} n=${icon} s=${15}/>${t}</div>`;
-
-function Tilt({children,className=''}){
- const r=useRef();
- const mv=e=>{if(RM||e.pointerType!=='mouse')return;const b=r.current.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;r.current.style.transform=`perspective(800px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg) translateZ(4px)`};
- return html`<div ref=${r} onPointerMove=${mv} onPointerLeave=${()=>{r.current.style.transform=''}} className=${'glass rounded-2xl transition-transform duration-300 ease-out will-change-transform '+className}>${children}</div>`;
-}
-function Stat({icon,label,value,accent}){
- return html`<${Tilt} className="p-4 flex items-start gap-3">
-  <span className=${'shrink-0 grid place-items-center w-10 h-10 rounded-xl ring-1 '+(accent||'bg-[#00A3FF]/15 text-sky-300 ring-sky-400/30')}><${Ic} n=${icon} s=${20}/></span>
-  <span className="block min-w-0"><span className="block text-[13px] text-[#8A9AB5]">${label}</span><span className="block text-[16px] sm:text-[17px] font-semibold text-white truncate">${value||'—'}</span></span>
- </${Tilt}>`;
-}
+const field='min-h-[40px] rounded-lg bg-slate-950/80 border border-sky-400/25 px-3 text-[15px] text-white hover:border-sky-400/50 focus:border-[#00A3FF] transition-colors';
+const label=(icon,t)=>html`<div className="text-[13px] text-sky-300/85 flex items-center gap-1.5"><${Ic} n=${icon} s=${15}/>${t}</div>`;
+const MQ='(max-width: 767px)';
+const isMobile=()=>matchMedia(MQ).matches;
+function useMobile(){const [m,setM]=useState(isMobile());useEffect(()=>{const q=matchMedia(MQ);const f=()=>setM(q.matches);q.addEventListener('change',f);return()=>q.removeEventListener('change',f)},[]);return m}
+const ago=ts=>{if(!ts)return 'ещё не загружено';const s=(Date.now()-ts)/1000;if(s<60)return 'только что';const m=Math.floor(s/60);if(m<60)return m+' мин назад';const d=new Date(ts);return 'в '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const typing=e=>{const t=e.target;return !!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)};
+const hoursOf=(pid,d)=>{const r=S.line[d];return r?H.filter((x,i)=>r.b[i]===pid):[]};
+const hRange=hs=>hs.map(x=>`${pad(x)}:00`).join(', ');
+function openPerson(pid){st.focus=pid;st.card=pid;emit()}
 function Portal({children}){return ReactDOM.createPortal(children,document.body)}
+function useEsc(fn){useEffect(()=>{const k=e=>{if(e.key==='Escape')fn()};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[])}
+
+// ---- нижняя шторка (телефон) ----
+function Sheet({title,sub,onClose,children}){
+ useEsc(onClose);
+ const pan=useRef(),y0=useRef(null);
+ const down=e=>{y0.current=e.clientY;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}};
+ const move=e=>{if(y0.current==null)return;pan.current.style.transform=`translateY(${Math.max(0,e.clientY-y0.current)}px)`};
+ const up=e=>{if(y0.current==null)return;const dy=e.clientY-y0.current;y0.current=null;if(dy>70)onClose();else pan.current.style.transform=''};
+ return html`<${Portal}><div className="fixed inset-0 z-[60] fade bg-[#02040a]/70" onClick=${onClose}></div>
+  <div ref=${pan} role="dialog" aria-modal="true" aria-label=${title} className="fixed inset-x-0 bottom-0 z-[61] sheet rounded-t-3xl panel pb-safe px-4 max-h-[88vh] overflow-y-auto transition-transform duration-200">
+   <div className="touch-none py-3 -mx-4 px-4 cursor-grab" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}><div className="mx-auto w-11 h-1.5 rounded-full bg-slate-400/50"></div></div>
+   <div className="flex items-start justify-between gap-3 mb-4">
+    <div className="min-w-0"><div className="text-[19px] font-semibold text-white leading-tight">${title}</div>${sub?html`<div className="text-[14px] text-[#8A9AB5] mt-0.5">${sub}</div>`:null}</div>
+    <button onClick=${onClose} aria-label="Закрыть" className="shrink-0 grid place-items-center w-11 h-11 rounded-xl text-sky-200 hover:bg-sky-400/10"><${Ic} n="X" s=${20}/></button>
+   </div>
+   ${children}
+  </div></${Portal}>`;
+}
+
+// ---- карточки-статы: объёмный блик и переворот ----
+function Stat({icon,label:lab,value,vshort,accent,back,backTitle}){
+ const r=useRef();const [on,setOn]=useState(false);
+ const mv=e=>{if(RM||e.pointerType!=='mouse')return;const el=r.current,b=el.getBoundingClientRect();const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+  el.style.setProperty('--px',(x*100).toFixed(1)+'%');el.style.setProperty('--py',(y*100).toFixed(1)+'%');
+  el.style.transform=`perspective(800px) rotateX(${((.5-y)*9).toFixed(2)}deg) rotateY(${((x-.5)*11).toFixed(2)}deg) translateZ(6px)`};
+ const lv=()=>{r.current.style.transform=''};
+ const tog=()=>setOn(!on);
+ const face='relative rounded-2xl p-3.5 sm:p-4 overflow-hidden solid min-h-[108px] sm:min-h-0';
+ return html`<div ref=${r} role="button" tabIndex="0" onPointerMove=${mv} onPointerLeave=${lv} onClick=${tog} onKeyDown=${e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}}} aria-pressed=${on}
+   title=${on?'Нажмите, чтобы вернуть':'Нажмите, чтобы посмотреть подробности'} className=${'tilt flip block w-full h-full rounded-2xl cursor-pointer select-none transition-transform duration-300 ease-out will-change-transform '+(on?'on':'')}>
+  <div className="flip-inner">
+   <div className=${face+' flex flex-col sm:flex-row items-start gap-2 sm:gap-3'}>
+    <span className="shine"></span>
+    <span className="relative flex items-center gap-2 shrink-0 pr-5 sm:pr-0">
+     <span className=${'shrink-0 grid place-items-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl ring-1 '+(accent||'bg-[#00A3FF]/15 text-sky-300 ring-sky-400/30')}><${Ic} n=${icon} s=${18}/></span>
+     <span className="sm:hidden text-[12px] text-[#9fb0cc] leading-tight">${lab}</span></span>
+    <span className="relative block min-w-0 flex-1 sm:pr-5"><span className="hidden sm:block text-[13px] text-[#9fb0cc]">${lab}</span>
+     <span className="block text-[15px] sm:text-[17px] font-semibold text-white leading-snug"><span className="sm:hidden">${(vshort??value)||'—'}</span><span className="hidden sm:inline">${value||'—'}</span></span></span>
+    <span className="absolute top-3 right-3 text-sky-300/45"><${Ic} n="RotateCw" s=${14}/></span>
+   </div>
+   <div className="relative rounded-2xl p-3 sm:p-4 overflow-hidden solid flip-back flex flex-col gap-1">
+    <span className="shine"></span>
+    <span className="relative text-[11.5px] sm:text-[12px] font-semibold text-sky-300/90 pr-4">${backTitle||lab}</span>
+    <div className="relative text-[12.5px] sm:text-[13.5px] text-slate-100 leading-snug">${back||'Подробностей нет'}</div>
+   </div>
+  </div>
+ </div>`;
+}
 
 // ---- выбор месяца ----
 function MonthPicker(){
@@ -311,7 +440,7 @@ function MonthPicker(){
   <button onClick=${()=>setMonth(shiftM(S.month,-1))} aria-label="Предыдущий месяц" className="grid place-items-center w-11 h-11 rounded-xl text-sky-200 hover:bg-sky-400/10"><${Ic} n="ChevronLeft" s=${20}/></button>
   <button ref=${ref} onClick=${tog} aria-expanded=${open} className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl text-white font-semibold hover:bg-sky-400/10"><${Ic} n="CalendarDays" s=${18}/>${mLabel(S.month)}</button>
   <button onClick=${()=>setMonth(shiftM(S.month,1))} aria-label="Следующий месяц" className="grid place-items-center w-11 h-11 rounded-xl text-sky-200 hover:bg-sky-400/10"><${Ic} n="ChevronRight" s=${20}/></button>
-  ${open?html`<${Portal}><div data-mp className="fixed z-50 glass rounded-2xl p-3 w-[284px]" style=${{left:pos.x,top:pos.y}}>
+  ${open?html`<${Portal}><div data-mp className="fixed z-50 panel card3d rounded-2xl p-3 w-[284px]" style=${{left:pos.x,top:pos.y}}>
    <div className="flex items-center justify-between mb-2">
     <button onClick=${()=>setY(y-1)} aria-label="Предыдущий год" className="grid place-items-center w-10 h-10 rounded-lg hover:bg-sky-400/10 text-sky-200"><${Ic} n="ChevronLeft" s=${18}/></button>
     <span className="mono text-white font-semibold">${y}</span>
@@ -326,40 +455,78 @@ function MonthPicker(){
 // ---- горячая линия ----
 function Days({sel,setSel}){
  const ref=useRef();
- useEffect(()=>{ref.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})},[sel,S.month]);
+ useEffect(()=>{const box=ref.current,el=box&&box.querySelector('[aria-pressed=true]');if(!el)return;box.scrollTo({left:el.offsetLeft-(box.clientWidth-el.offsetWidth)/2,behavior:RM?'auto':'smooth'})},[sel,S.month]);
  const any=Object.keys(S.sh).length>0;
- return html`<div ref=${ref} className="flex gap-2 overflow-x-auto pb-2 snap-x">${days().map(d=>{
+ return html`<div ref=${ref} className="relative flex gap-2 overflow-x-auto pt-1 pb-2 px-1 -mx-1 snap-x">${days().map(d=>{
   const past=isPast(d),bad=past||!any?0:issues(d).length,on=d===sel,we=['Сб','Вс'].includes(wdOf(d));
-  return html`<button key=${d} onClick=${()=>setSel(d)} aria-pressed=${on} title=${bad?bad+' нарушений':''}
-   className=${'relative snap-start shrink-0 w-[58px] min-h-[56px] rounded-xl border text-center transition-all duration-200 '+(on?'bg-[#00A3FF] border-[#38BDF8] text-white glow':'glass hover:border-sky-400/50 hover:-translate-y-0.5')+(past&&!on?' opacity-45':'')+(isToday(d)&&!on?' ring-1 ring-sky-300/70':'')}>
+  const fh=st.focus?hoursOf(st.focus,d).length:0;const dim=st.lf.bad&&!bad&&!on;
+  return html`<button key=${d} onClick=${()=>setSel(d)} aria-pressed=${on} aria-label=${dLabel(d)+(bad?`, нарушений: ${bad}`:'')} title=${bad?bad+' нарушений':''}
+   className=${'relative snap-center shrink-0 w-[58px] min-h-[58px] rounded-xl border text-center transition-all duration-200 '+(on?'bg-[#00A3FF] border-[#38BDF8] text-white glow':'solid hover:border-sky-400/60 hover:-translate-y-0.5')+(past&&!on?' opacity-50':'')+(dim?' opacity-30':'')+(isToday(d)&&!on?' ring-1 ring-sky-300/80':'')}>
    <span className="mono block text-[17px] font-semibold leading-tight">${d}</span>
-   <span className=${'block text-[12px] '+(on?'text-sky-100':we?'text-amber-300/80':'text-[#8A9AB5]')}>${wdOf(d)}</span>
+   <span className=${'block text-[12px] '+(on?'text-sky-100':we?'text-amber-300/90':'text-[#8A9AB5]')}>${wdOf(d)}</span>
    ${bad?html`<span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#FB7185]"></span>`:null}
+   ${fh?html`<span title=${`${nm(st.focus)}: ${fh} ч`} className=${'absolute bottom-1 left-1/2 -translate-x-1/2 mono text-[10px] leading-none px-1 rounded '+(on?'bg-white/90 text-[#0369a1]':'bg-[#38BDF8] text-slate-950')}>${fh}ч</span>`:null}
   </button>`})}</div>`;
 }
-function Pick({d,i,role,value}){
- const r=line(d);
- const all=roster().filter(onLine);
- const list=role?all.filter(p=>role==='am'?amOk(p,d):pmOk(p,d)):all.filter(p=>elig(p,d,H[i]));
- const rest=roster().filter(p=>!list.includes(p));
- const ch=e=>{const v=e.target.value;snapUndo('правка '+d+'.'+pad(ym(S.month)[1]));if(role){r[role]=v;if(v)r.b[role==='pm'?13:6]=v}else r.b[i]=v;S.line[d]=r;saveLine(d);emit()};
- if(!st.canEdit)return html`<span className="font-medium text-white">${nm(value)||'—'}</span>`;
- return html`<select value=${value} onChange=${ch} aria-label=${role?(role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):'Дежурный '+H[i]+':00'} className=${'w-full '+field}>
-  <option value="">—</option>
-  <optgroup label=${role?'Специалисты на смене':'На смене в этот час'}>${list.map(p=>html`<option key=${p.id} value=${p.id}>${p.n}</option>`)}</optgroup>
-  <optgroup label="Остальные">${rest.map(p=>html`<option key=${p.id} value=${p.id}>${p.n}${onLine(p)?'':' (не на линии)'}</option>`)}</optgroup>
-  ${value&&!P(value)?html`<option value=${value}>удалённый сотрудник</option>`:null}
- </select>`;
+// что сломает назначение человека p в слот i дня d (или в роль)
+function warnFor(p,d,i,role){
+ const r=line(d),w=[],hh=H[i],c=code(p.id,d);
+ if(!onLine(p))w.push('не на линии');
+ else if(role==='am'&&!amOk(p,d))w.push(spec(p)?'не на утренней смене':'не специалист');
+ else if(role==='pm'&&!pmOk(p,d))w.push(spec(p)?'не на вечерней смене':'не специалист');
+ else if(!role&&!onShift(c,hh))w.push(c?`не на смене в ${pad(hh)}:00 (${c})`:'в этот день не работает');
+ if(onLine(p)&&!ok3(p,d))w.push('3 касание в чт–сб');
+ if(hh===8&&p.no8)w.push('не на 8:00');
+ if(r.b.filter((x,k)=>x===p.id&&k!==i).length>=2)w.push('уже 2 ч за день');
+ if(r.b[i-1]===p.id||r.b[i+1]===p.id)w.push('два часа подряд');
+ return w;
 }
-function Role({d,k,lab,icon,bad}){
- return html`<div className=${'rounded-xl p-3 border '+(bad?'border-rose-400/50 bg-rose-500/10':'border-sky-400/15 bg-slate-950/30')}>
-  <div className="flex items-center gap-2 text-[13px] text-[#8A9AB5] mb-2"><${Ic} n=${icon} s=${15}/>${lab}</div>
-  <${Pick} d=${d} role=${k} value=${line(d)[k]}/>
-  ${bad?html`<div className="mt-1.5 text-[13px] font-medium text-rose-300">${bad.w.join(', ')}</div>`:null}
+function Pick({d,i,role,value,tot}){
+ const r=line(d);const idx=role?(role==='pm'?13:6):i;
+ const ppl=roster();
+ const rows=ppl.map(p=>({p,w:warnFor(p,d,idx,role),t:tot.t[p.id]||0,n:r.b.filter(x=>x===p.id).length}));
+ const ok=rows.filter(x=>!x.w.length).sort((a,b)=>a.t-b.t||a.p.n.localeCompare(b.p.n,'ru'));
+ const badL=rows.filter(x=>x.w.length);
+ const lab=x=>`${short(x.p.n)} (${x.t} ч/мес · ${x.n}/2 ч сегодня)${x.w.length?' ⚠️ '+x.w.join(', '):''}`;
+ const ch=e=>{const v=e.target.value;snapUndo('правка '+d+'.'+pad(ym(S.month)[1]));if(role){r[role]=v;if(v){r.b[idx]=v}}else r.b[i]=v;flash(`L:${d}:${idx}`);S.line[d]=r;saveLine(d);emit()};
+ if(!st.canEdit)return html`<span className="font-medium text-white text-[15px]">${nm(value)||'—'}</span>`;
+ const cx=rows.find(x=>x.p.id===value),cn=value&&P(value)?P(value).n:value?'удалённый сотрудник':'—';
+ return html`<div className="relative flex items-center gap-2 w-full min-h-[44px] rounded-lg bg-slate-950/80 border border-sky-400/25 hover:border-sky-400/50 focus-within:border-[#00A3FF] focus-within:ring-2 focus-within:ring-[#38BDF8]/50 transition-colors pl-3 pr-8">
+  <span className="min-w-0 flex-1 truncate text-[15px] text-white"><span className="sm:hidden">${value&&P(value)?short(cn):cn}</span><span className="hidden sm:inline">${cn}</span></span>
+  ${cx?html`<span className="shrink-0 mono text-[11.5px] text-sky-200/85" title="часов на линии за месяц · часов сегодня из 2">${cx.t} ч · ${cx.n}/2</span>`:null}
+  ${cx&&cx.w.length?html`<span title=${cx.w.join(', ')} className="shrink-0 text-amber-300"><${Ic} n="TriangleAlert" s=${15}/></span>`:null}
+  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-sky-300/70 pointer-events-none"><${Ic} n="ChevronDown" s=${16}/></span>
+ <select value=${value||''} onChange=${ch} aria-label=${role?(role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):'Дежурный '+H[i]+':00'} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-[16px]">
+  <option value="">—</option>
+  ${ok.length?html`<optgroup label=${role?'Подходят: специалисты на смене':'Подходят: на смене в этот час'}>${ok.map(x=>html`<option key=${x.p.id} value=${x.p.id}>${lab(x)}</option>`)}</optgroup>`:null}
+  ${badL.length?html`<optgroup label="Дадут нарушение">${badL.map(x=>html`<option key=${x.p.id} value=${x.p.id}>${lab(x)}</option>`)}</optgroup>`:null}
+  ${value&&!P(value)?html`<option value=${value}>удалённый сотрудник</option>`:null}
+ </select></div>`;
+}
+function Role({d,k,lab,icon,bad,tot}){
+ return html`<div className=${'rounded-xl p-3 border '+(bad?'border-rose-400/60 bg-rose-500/15':'border-sky-400/20 bg-slate-950/60')+(isFl(`L:${d}:${k==='pm'?13:6}`)?' anim-row':'')}>
+  <div className="flex items-center gap-2 text-[13px] text-[#9fb0cc] mb-2"><${Ic} n=${icon} s=${15}/>${lab}</div>
+  <${Pick} d=${d} role=${k} value=${line(d)[k]} tot=${tot}/>
+  ${bad?html`<div className="mt-1.5 text-[13px] font-medium text-rose-200">${bad.w.join(', ')}</div>`:null}
  </div>`;
 }
+const TF=[['all','Все'],['1к','1к'],['2к','2к'],['3к','3к']];
+const touchOk=id=>{const f=st.lf.touch;if(f==='all'||!id)return true;const p=P(id);return !!p&&teamOf(p)?.touch===f};
+function LineFilters({n}){
+ const set=(k,v)=>{st.lf={...st.lf,[k]:v};emit()};
+ return html`<div className="flex flex-wrap items-center gap-2 mt-4">
+  <div role="group" aria-label="Фильтр по касанию" className="glass inline-flex gap-1 p-1 rounded-xl">${TF.map(([k,t])=>html`<button key=${k} onClick=${()=>set('touch',k)} aria-pressed=${st.lf.touch===k} className=${'min-h-[38px] min-w-[44px] px-3 rounded-lg text-[14px] font-semibold transition-colors '+(st.lf.touch===k?'bg-[#00A3FF] text-white':'text-[#9fb0cc] hover:text-white')}>${t}</button>`)}</div>
+  <button onClick=${()=>set('bad',!st.lf.bad)} aria-pressed=${st.lf.bad} className=${'inline-flex items-center gap-2 min-h-[46px] px-3.5 rounded-xl text-[14px] font-semibold transition-colors border '+(st.lf.bad?'bg-rose-500/20 border-rose-400/60 text-rose-100':'glass text-[#9fb0cc] hover:text-white')}><${Ic} n="Filter" s=${16}/>Только с нарушениями${n?html` <span className="mono">(${n})</span>`:null}</button>
+  ${st.focus?html`<${FocusChip}/>`:null}
+ </div>`;
+}
+function FocusChip(){
+ return html`<span className="inline-flex items-center gap-1 rounded-xl border border-[#38BDF8]/60 bg-[#00A3FF]/15 pl-3 pr-1 min-h-[46px] text-[14px] text-sky-50">
+  <${Ic} n="Crosshair" s=${15}/><button onClick=${()=>openPerson(st.focus)} className="font-semibold hover:underline">${short(nm(st.focus))||'сотрудник'}</button>
+  <button onClick=${()=>{st.focus=null;emit()}} aria-label="Снять подсветку" title="Снять подсветку" className="grid place-items-center w-9 h-9 rounded-lg hover:bg-sky-400/15"><${Ic} n="X" s=${16}/></button></span>`;
+}
 function Hotline({sel}){
- const d=sel,r=line(d),iss=issues(d),mm=pad(ym(S.month)[1]);
+ const d=sel,r=line(d),iss=issues(d),mm=pad(ym(S.month)[1]);const tot=totals(null);
  const bad={};iss.forEach(x=>{if(x.i!==undefined)bad[x.i]=x.w});
  const rb=k=>iss.find(x=>x.role===k);
  const [sure,setSure]=useState(false);
@@ -371,38 +538,43 @@ function Hotline({sel}){
   if(k==='re'){snapUndo('пересборка '+d+'.'+mm);solve(d,false);toast('День пересобран')}
   if(k==='all'){if(!sure){setSure(true);return}setSure(false);snapUndo(`пересборка ${d}–${last}.${mm}`);days().filter(x=>x>=d).forEach(x=>solve(x,false));toast('Линия пересобрана до конца месяца')}
   emit()};
- const nt=nightOf(d);
- if(empty)return html`<section className="glass rounded-2xl p-6 mt-5 text-center">
+ const nights=nightsOf(d);
+ if(empty)return html`<section className="panel rounded-2xl p-6 mt-5 text-center">
   <div className="mx-auto grid place-items-center w-14 h-14 rounded-2xl bg-[#00A3FF]/15 text-sky-300 ring-1 ring-sky-400/30 mb-3"><${Ic} n="CalendarDays" s=${26}/></div>
   <h2 className="text-[24px] font-semibold text-white">${mLabel(S.month)}: смен ещё нет</h2>
-  <p className="text-[#8A9AB5] mt-1">Сначала заполните график работы на этот месяц, потом соберите линию одной кнопкой.</p>
+  <p className="text-[#9fb0cc] mt-1">Сначала заполните график работы на этот месяц, потом соберите линию одной кнопкой.</p>
  </section>`;
- return html`<div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] mt-5">
-  <section className="glass rounded-2xl p-4 sm:p-6">
+ const badDays=days().filter(x=>!isPast(x)&&issues(x).length).length;
+ const shown=H.map((t,i)=>i).filter(i=>!st.lf.bad||bad[i]);
+ return html`<${LineFilters} n=${badDays}/>
+ <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] mt-4">
+  <section className="panel rounded-2xl p-3.5 sm:p-6">
    <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
     <div>${label('Headset','Горячая линия')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white leading-tight">${dLabel(d)}</h2></div>
-    <div className="flex flex-wrap items-center gap-3"><div className="flex items-center gap-2 text-[14px] text-[#8A9AB5]"><${Ic} n="Moon" s=${16}/>Ночь 22–08: <span className="text-white font-medium">${nt?nt.n:'—'}</span></div><${XlBtn} run=${exportLine}/></div>
+    <div className="flex flex-wrap items-center gap-3"><div className="flex items-start gap-2 text-[14px] text-[#9fb0cc]"><${Ic} n="Moon" s=${16} c="mt-0.5 shrink-0"/><span>Ночь 22–08: <span className="text-white font-medium">${nights.length?nights.map(p=>p.n).join(', '):'—'}</span></span></div><${XlBtn} run=${exportLine}/></div>
    </div>
    <div className="grid sm:grid-cols-2 gap-3 mb-4">
-    <${Role} d=${d} k="am" lab="Отвечает за смену 8:00–15:00" icon="Sunrise" bad=${rb('am')}/>
-    <${Role} d=${d} k="pm" lab="Ответственный за день и смену 15:00–22:00" icon="UserCheck" bad=${rb('pm')}/>
+    <${Role} d=${d} k="am" lab="Отвечает за смену 8:00–15:00" icon="Sunrise" bad=${rb('am')} tot=${tot}/>
+    <${Role} d=${d} k="pm" lab="Ответственный за день и смену 15:00–22:00" icon="UserCheck" bad=${rb('pm')} tot=${tot}/>
    </div>
    <ol className="grid gap-1.5">
-    ${H.map((t,i)=>{const b=bad[i],role=i===6?'за смену 8–15':i===13?'ответственный за день':'';return html`<li key=${t} className=${'grid grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[110px_minmax(0,1fr)] items-center gap-3 rounded-xl px-3 py-1.5 transition-colors '+(b?'bg-rose-500/10 ring-1 ring-rose-400/40':role?'bg-[#00A3FF]/8 ring-1 ring-sky-400/20':'hover:bg-sky-400/5')}>
-     <span className="mono text-[14px] text-sky-200">${pad(t)}:00–${pad(t+1)}:00</span>
-     <span className="block"><${Pick} d=${d} i=${i} value=${r.b[i]}/>
-      ${b?html`<span className="block mt-1 text-[13px] font-medium text-rose-300">${b.join(', ')}</span>`:role?html`<span className="block mt-1 text-[12px] text-sky-300/70">${role}</span>`:null}</span></li>`})}
+    ${shown.map(i=>{const t=H[i],b=bad[i],role=i===6?'за смену 8–15':i===13?'ответственный за день':'',id=r.b[i],me=st.focus&&id===st.focus,dim=!touchOk(id);
+     return html`<li key=${t} className=${'grid grid-cols-[58px_minmax(0,1fr)] sm:grid-cols-[110px_minmax(0,1fr)] items-center gap-2.5 sm:gap-3 rounded-xl px-2.5 sm:px-3 py-1.5 transition-all '+(b?'bg-rose-500/15 ring-1 ring-rose-400/50':role?'bg-[#00A3FF]/10 ring-1 ring-sky-400/25':'hover:bg-sky-400/5')+(me?' ring-2 ring-[#38BDF8] bg-[#00A3FF]/20':'')+(dim?' opacity-35':'')+(isFl(`L:${d}:${i}`)?' anim-row':'')}>
+      <span className="mono text-sky-200 leading-tight"><span className="block text-[14px] sm:inline">${pad(t)}:00</span><span className="block text-[11.5px] text-sky-300/60 sm:inline sm:text-[14px] sm:text-sky-200">–${pad(t+1)}:00</span></span>
+      <span className="block min-w-0"><${Pick} d=${d} i=${i} value=${id} tot=${tot}/>
+       ${b?html`<span className="block mt-1 text-[13px] font-medium text-rose-200">${b.join(', ')}</span>`:role?html`<span className="block mt-1 text-[12px] text-sky-300/75">${role}</span>`:null}</span></li>`})}
+    ${!shown.length?html`<li className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-100 text-[14px]"><${Ic} n="CircleCheck" s=${18}/>В этот день нарушений по часам нет.</li>`:null}
    </ol>
    ${st.canEdit?html`<div className="flex flex-wrap gap-2 mt-5">
     <button onClick=${()=>act('fix')} className=${btnMain}><${Ic} n="WandSparkles" s=${17}/>Исправить нарушения</button>
     <button onClick=${()=>act('re')} className=${btnGlass}><${Ic} n="RefreshCw" s=${17}/>Пересобрать день</button>
     <button onClick=${()=>act('all')} className=${btn+' border '+(sure?'bg-amber-400 text-slate-950 border-amber-300 font-semibold':'glass text-amber-200 hover:border-amber-300/60')}><${Ic} n="ListRestart" s=${17}/>${sure?'Точно? Нажмите ещё раз':`Пересобрать ${d}–${last}.${mm}`}</button>
-    ${st.undo?html`<button onClick=${doUndo} className=${btn+' glass text-[#8A9AB5] hover:text-white'}><${Ic} n="Undo2" s=${17}/>Отменить: ${st.undo.label}</button>`:null}
+    ${st.undo?html`<button onClick=${doUndo} className=${btn+' glass text-[#9fb0cc] hover:text-white'} title="Ctrl+Z"><${Ic} n="Undo2" s=${17}/>Отменить: ${st.undo.label}</button>`:null}
    </div>`:null}
-   ${iss.length?html`<div className="mt-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
-     <div className="flex items-center gap-2 font-semibold text-amber-200"><${Ic} n="TriangleAlert" s=${18}/>Нарушений правил: <span className="mono">${iss.length}</span></div>
-     <ul className="mt-2 grid gap-1 text-[14px] text-amber-50/90">${iss.map((x,k)=>html`<li key=${k}><span className="mono text-amber-200">${x.role?'':pad(x.h)+':00 '}</span>${x.role?(x.role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):(nm(x.id)||'')}: ${x.w.join(', ')}</li>`)}</ul></div>`
-   :html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-200 text-[14px]"><${Ic} n="CircleCheck" s=${18}/>Правила соблюдены: все на смене, не больше 2 часов в день и не подряд, роли на месте.</div>`}
+   ${iss.length?html`<div className="mt-5 rounded-xl border border-amber-400/40 bg-amber-400/15 p-4">
+     <div className="flex items-center gap-2 font-semibold text-amber-100"><${Ic} n="TriangleAlert" s=${18}/>Нарушений правил: <span className="mono">${iss.length}</span></div>
+     <ul className="mt-2 grid gap-1 text-[14px] text-amber-50">${iss.map((x,k)=>html`<li key=${k}><span className="mono text-amber-200">${x.role?'':pad(x.h)+':00 '}</span>${x.role?(x.role==='pm'?'Ответственный за день':'Отвечает за смену 8–15'):(nm(x.id)||'')}: ${x.w.join(', ')}</li>`)}</ul></div>`
+   :html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-400/10 p-4 text-emerald-100 text-[14px]"><${Ic} n="CircleCheck" s=${18}/>Правила соблюдены: все на смене, не больше 2 часов в день и не подряд, роли на месте.</div>`}
   </section>
   <${Load}/>
  </div>`;
@@ -412,91 +584,215 @@ function Load(){
  const worked=p=>Object.values(S.sh[p.id]||{}).some(c=>c==='У'||c==='В'||c==='ПД');
  const ppl=roster().filter(p=>onLine(p)&&worked(p));const off=roster().filter(p=>!onLine(p));
  const avg=ppl.reduce((a,p)=>a+t[p.id],0)/(ppl.length||1);const max=Math.max(...ppl.map(p=>t[p.id]),1);
- return html`<aside className="glass rounded-2xl p-4 sm:p-6 self-start">
+ const tms=teamsSorted().filter(tm=>st.lf.touch==='all'||tm.touch===st.lf.touch);
+ return html`<aside className="panel rounded-2xl p-4 sm:p-6 self-start">
   ${label('Gauge','Нагрузка')}
   <h2 className="text-[26px] font-semibold tracking-tight text-white">Часы на линии</h2>
-  <p className="text-[14px] text-[#8A9AB5] mt-1 mb-3">${mLabel(S.month)}. Среднее <span className="mono text-white">${avg.toFixed(1)} ч</span> — светлая черта. Жёлтым — на 3 ч и больше выше среднего.</p>
-  ${teamsSorted().map(tm=>{const list=ppl.filter(p=>p.team===tm.id);if(!list.length)return null;return html`<div key=${tm.id} className="mt-4">
-   <div className="text-[12px] font-semibold text-[#8A9AB5] mb-1.5">${tm.name} · ${tm.lead}</div>
-   ${list.map(p=>{const v=t[p.id],hi=v-avg>=3;return html`<div key=${p.id} className="grid grid-cols-[minmax(0,11.5em)_minmax(0,1fr)_4.2em] items-center gap-3 py-1.5 border-b border-sky-400/10 text-[14px]">
-    <span className="truncate text-slate-200" title=${p.n}>${p.n}</span>
-    <span className="relative h-2.5 rounded-full bg-slate-800/80 overflow-hidden">
+  <p className="text-[14px] text-[#9fb0cc] mt-1 mb-3">${mLabel(S.month)}. Среднее <span className="mono text-white">${avg.toFixed(1)} ч</span> — светлая черта. Жёлтым — на 3 ч и больше выше среднего. Нажмите на фамилию — сводка и подсветка.</p>
+  ${tms.map(tm=>{const list=ppl.filter(p=>p.team===tm.id);if(!list.length)return null;return html`<div key=${tm.id} className="mt-4">
+   <div className="text-[12px] font-semibold text-[#9fb0cc] mb-1.5">${tm.name} · ${tm.lead}</div>
+   ${list.map(p=>{const v=t[p.id],hi=v-avg>=3,me=st.focus===p.id;return html`<div key=${p.id} className=${'grid grid-cols-[minmax(0,10.5em)_minmax(0,1fr)_4.2em] items-center gap-3 py-1.5 px-1 -mx-1 rounded-lg border-b border-sky-400/10 text-[14px] '+(me?'bg-[#00A3FF]/15 ring-1 ring-[#38BDF8]/60':'')}>
+    <button onClick=${()=>openPerson(p.id)} className="truncate text-left text-slate-100 hover:text-white hover:underline decoration-sky-400/60 underline-offset-2" title=${p.n}>${p.n}</button>
+    <span className="relative h-2.5 rounded-full bg-slate-800 overflow-hidden">
      <i className=${'absolute inset-y-0 left-0 rounded-full transition-all duration-500 '+(hi?'bg-gradient-to-r from-amber-500 to-amber-300':'bg-gradient-to-r from-[#00A3FF] to-[#38BDF8] shadow-[0_0_10px_rgba(0,163,255,.6)]')} style=${{width:v/max*100+'%'}}></i>
-     <b className="absolute inset-y-0 w-[2px] bg-white/70" style=${{left:avg/max*100+'%'}}></b></span>
-    <span className="text-right leading-tight"><span className="mono text-white">${v} ч</span>${rc[p.id]?html`<span className="block text-[11px] text-[#8A9AB5]">роль ×${rc[p.id]}</span>`:null}</span>
+     <b className="absolute inset-y-0 w-[2px] bg-white/75" style=${{left:avg/max*100+'%'}}></b></span>
+    <span className="text-right leading-tight"><span className="mono text-white">${v} ч</span>${rc[p.id]?html`<span className="block text-[11px] text-[#9fb0cc]">роль ×${rc[p.id]}</span>`:null}</span>
    </div>`})}</div>`})}
-  ${off.length?html`<div className="mt-5 text-[13px] text-[#8A9AB5]"><span className="text-slate-300 font-medium">Не на линии:</span> ${off.map(p=>p.n).join(', ')}</div>`:null}
+  ${off.length?html`<div className="mt-5 text-[13px] text-[#9fb0cc]"><span className="text-slate-300 font-medium">Не на линии:</span> ${off.map(p=>p.n).join(', ')}</div>`:null}
  </aside>`;
 }
 
 // ---- график работы ----
+function applyCode(pid,d,c){const cur=code(pid,d);if(cur===c)return false;S.sh[pid]={...(S.sh[pid]||{})};if(c)S.sh[pid][d]=c;else delete S.sh[pid][d];flash(pid+':'+d);return true}
+// окно: на телефоне нижняя шторка, на ПК по центру
+function Modal({title,sub,close,children,wide}){
+ const mob=useMobile();useEsc(close);
+ if(mob)return html`<${Sheet} title=${title} sub=${sub} onClose=${close}>${children}</${Sheet}>`;
+ return html`<${Portal}><div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#02040a]/70 backdrop-blur-sm fade" onPointerDown=${e=>{if(e.target===e.currentTarget)close()}}>
+  <div role="dialog" aria-modal="true" aria-label=${title} className=${'panel glow card3d rounded-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 '+(wide?'max-w-[560px]':'max-w-[460px]')}>
+   <div className="flex items-start justify-between gap-3 mb-4"><div className="min-w-0"><h2 className="text-[22px] font-semibold text-white leading-tight">${title}</h2>${sub?html`<div className="text-[14px] text-[#9fb0cc] mt-1">${sub}</div>`:null}</div>
+    <button onClick=${close} aria-label="Закрыть" className="shrink-0 grid place-items-center w-10 h-10 rounded-lg text-sky-200/80 hover:text-white hover:bg-sky-400/15"><${Ic} n="X" s=${18}/></button></div>
+   ${children}
+  </div></div></${Portal}>`;
+}
 function Work(){
+ const mob=useMobile();
  const {t}=totals(null);
- const [pk,setPk]=useState(null);const [brush,setBrush]=useState(null);const [past,setPast]=useState(false);
- const drag=useRef(null);
- useEffect(()=>{if(!pk)return;const c=e=>{if(!e.target.closest('[data-pick]')&&!e.target.closest('[data-cell]'))setPk(null)};const k=e=>{if(e.key==='Escape')setPk(null)};document.addEventListener('pointerdown',c);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',c);document.removeEventListener('keydown',k)}},[pk]);
- useEffect(()=>{const up=()=>finish();addEventListener('pointerup',up);return()=>removeEventListener('pointerup',up)},[]);
+ const [pk,setPk]=useState(null);const [brush,setBrush]=useState(null);const [past,setPast]=useState(false);const [tpl,setTpl]=useState(false);
+ const drag=useRef(null);const brushR=useRef(null);brushR.current=brush;
+ useEffect(()=>{if(!pk||mob)return;const c=e=>{if(!e.target.closest('[data-pick]')&&!e.target.closest('[data-cell]'))setPk(null)};const k=e=>{if(e.key==='Escape')setPk(null)};document.addEventListener('pointerdown',c);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',c);document.removeEventListener('keydown',k)}},[pk,mob]);
+ // кисть: ведём пальцем или мышью — клетку под указателем ищем по координатам
+ useEffect(()=>{
+  const up=()=>finish();
+  const mv=e=>{if(!drag.current)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest&&el.closest('[data-cell]');if(c&&c.dataset.pid)paint(c.dataset.pid,+c.dataset.d)};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('pointermove',mv,{passive:true});
+  return()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('pointermove',mv)}},[]);
+ // клавиши: 1–9 — кисть, 0 — стереть, Esc — выключить
+ useEffect(()=>{if(!st.canEdit)return;const k=e=>{if(typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(/^[1-9]$/.test(e.key)){const c=CODES[+e.key-1];if(c){e.preventDefault();setPk(null);setBrush(b=>b===c?null:c)}}
+   else if(e.key==='0'){e.preventDefault();setPk(null);setBrush(b=>b==='∅'?null:'∅')}
+   else if(e.key==='Escape'&&brushR.current)setBrush(null)};
+  addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  const allD=days();const hiddenN=allD.filter(isPast).length;const vis=past?allD:allD.filter(d=>!isPast(d));
  const ppl=roster();
- const apply=(pid,d,c)=>{const cur=code(pid,d);if(cur===c)return false;S.sh[pid]={...(S.sh[pid]||{})};if(c)S.sh[pid][d]=c;else delete S.sh[pid][d];return true};
  function finish(){const g=drag.current;if(!g)return;drag.current=null;g.pids.forEach(saveShift);let fixed=0;[...g.days].forEach(d=>{if(!isPast(d)&&S.line[d])fixed+=solve(d,true)});if(g.n)toast(`Заполнено клеток: ${g.n}`+(fixed?` · линия поправлена (${fixed} ч)`:''));emit()}
- const paint=(pid,d)=>{const g=drag.current;if(!g)return;if(apply(pid,d,brush==='∅'?'':brush)){g.n++;g.pids.add(pid);g.days.add(d);emit()}};
- const down=(e,p,d)=>{if(!st.canEdit)return;if(brush){e.preventDefault();snapUndo('кисть '+brush);drag.current={n:0,pids:new Set(),days:new Set()};paint(p.id,d);return}
-  const b=e.currentTarget.getBoundingClientRect();setPk({pid:p.id,d,x:Math.min(b.left,innerWidth-260),y:Math.min(b.bottom+6,innerHeight-140)})};
- const enter=(p,d)=>{if(drag.current)paint(p.id,d)};
- const set=c=>{const p=P(pk.pid),d=pk.d;snapUndo(`${short(p.n)} ${d}`);if(apply(p.id,d,c)){saveShift(p.id);let m=`${short(p.n)}, ${d}: ${c||'очищено'}`;if(!isPast(d)&&S.line[d]){const n=solve(d,true);if(n)m+=` · линия на ${d} поправлена (${n} ч)`}toast(m)}setPk(null);emit()};
+ function paint(pid,d){const g=drag.current;if(!g||!P(pid))return;const br=brushR.current;if(!br)return;if(applyCode(pid,d,br==='∅'?'':br)){g.n++;g.pids.add(pid);g.days.add(d);emit()}}
+ const down=(e,p,d)=>{if(!st.canEdit||!brushR.current)return;e.preventDefault();snapUndo('кисть '+brushR.current);drag.current={n:0,pids:new Set(),days:new Set()};paint(p.id,d)};
+ const click=(e,p,d)=>{if(!st.canEdit||brushR.current)return;const b=e.currentTarget.getBoundingClientRect();setPk({pid:p.id,d,x:Math.max(8,Math.min(b.left,innerWidth-260)),y:Math.min(b.bottom+6,innerHeight-200)})};
+ const set=c=>{const p=P(pk.pid),d=pk.d;if(!p){setPk(null);return}snapUndo(`${short(p.n)} ${d}`);if(applyCode(p.id,d,c)){saveShift(p.id);let m=`${short(p.n)}, ${d}: ${c||'очищено'}`;if(!isPast(d)&&S.line[d]){const n=solve(d,true);if(n)m+=` · линия на ${d} поправлена (${n} ч)`}toast(m)}setPk(null);emit()};
  const mm=pad(ym(S.month)[1]);
  const cols=vis.length+4;
  const rows=[];
  teamsSorted().forEach(tm=>{const list=wsOf(tm.id);if(!list.length&&(kids(tm.id).length||S.people.some(p=>p.team===tm.id)))return;
-  rows.push(html`<tr key=${'g'+tm.id}><td colSpan=${cols} className="sticky left-0 px-3 pt-4 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">${tm.name} · ${tm.lead}${list.length?'':' — пока никого'}</td></tr>`);
-  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,nn=v.filter(c=>c==='Н').length;
+  rows.push(html`<tr key=${'g'+tm.id}><td colSpan=${cols} className="px-0 pt-4 pb-1.5 bg-[#0b1222]"><span className="sticky left-0 inline-block px-3 text-[12px] font-semibold text-sky-300 whitespace-nowrap">${tm.name} · ${tm.lead}${list.length?'':' — пока никого'}</span></td></tr>`);
+  list.forEach(p=>{const s=S.sh[p.id]||{};const v=Object.values(s);const sm=v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,nn=v.filter(c=>c==='Н').length;const me=st.focus===p.id;
    rows.push(html`<tr key=${p.id} className="group">
-    <td className="sticky left-0 z-10 bg-[#0b1222] group-hover:bg-[#0f1a30] px-3 py-1 whitespace-nowrap border-b border-sky-400/10"><span className="block text-[14px] text-white">${p.n}${onLine(p)?'':html` <span className="text-[11px] text-amber-300/90">· не на линии</span>`}</span><span className="block text-[11px] text-[#8A9AB5]">${p.g}</span></td>
-    ${vis.map(d=>{const c=s[d]||'';return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/10':'')}>
-     <button data-cell disabled=${!st.canEdit} onPointerDown=${e=>down(e,p,d)} onPointerEnter=${()=>enter(p,d)} title=${`${p.n}, ${d}.${mm}: ${CODE[c]?CODE[c][0]:c}`}
-      className=${'w-full min-w-[42px] h-[34px] rounded-md ring-1 text-[12px] font-semibold select-none touch-none transition-transform duration-150 '+(CODE[c]||CODE[''])[1]+(st.canEdit?' hover:scale-110 hover:z-10 cursor-pointer':' cursor-default')}>${c||'·'}</button></td>`})}
-    <td className="mono text-center text-[13px] text-slate-300 border-b border-sky-400/10 px-2">${sm}</td>
-    <td className="mono text-center text-[13px] text-slate-300 border-b border-sky-400/10 px-2">${nn}</td>
+    <td className=${'sticky left-0 z-10 px-2 md:px-3 py-1 border-b border-sky-400/10 whitespace-nowrap '+(me?'bg-[#0c2a4a]':'bg-[#0b1222] group-hover:bg-[#0f1a30]')}>
+     <button onClick=${()=>openPerson(p.id)} title=${p.n+' — сводка и подсветка'} className="block text-left max-w-[118px] md:max-w-none">
+      <span className="flex items-center gap-1 text-[14px] text-white"><span className="truncate hover:underline decoration-sky-400/70 underline-offset-2">${mob?short(p.n):p.n}</span>${onLine(p)?null:mob?html`<i className="shrink-0 w-1.5 h-1.5 rounded-full bg-amber-300" title="не на линии"></i>`:html`<span className="text-[11px] text-amber-200">· не на линии</span>`}</span>
+      <span className="hidden md:block text-[11px] text-[#9fb0cc]">${p.g}</span></button></td>
+    ${vis.map(d=>{const c=s[d]||'';const lh=me?hoursOf(p.id,d).length:0;return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/12':'')}>
+     <button data-cell data-pid=${p.id} data-d=${d} disabled=${!st.canEdit} onPointerDown=${e=>down(e,p,d)} onClick=${e=>click(e,p,d)} title=${`${p.n}, ${d}.${mm}: ${CODE[c]?CODE[c][0]:c}`+(lh?` · на линии ${lh} ч`:'')}
+      className=${'relative w-full min-w-[40px] md:min-w-[42px] h-[36px] rounded-md ring-1 text-[13px] font-bold select-none transition-transform duration-150 '+(CODE[c]||CODE[''])[1]+(brush?' touch-none':'')+(st.canEdit?' md:hover:scale-110 hover:z-10 cursor-pointer':' cursor-default')+(me?' outline outline-2 outline-offset-1 outline-[#38BDF8]':'')+(isFl(p.id+':'+d)?' anim-pop':'')}>${c||'·'}${lh?html`<span className="absolute -top-1.5 -right-1 mono text-[9.5px] font-semibold leading-none px-[3px] py-[2px] rounded bg-[#38BDF8] text-slate-950">${lh}</span>`:null}</button></td>`})}
+    <td className="mono text-center text-[13px] text-slate-200 border-b border-sky-400/10 px-2">${sm}</td>
+    <td className="mono text-center text-[13px] text-slate-200 border-b border-sky-400/10 px-2">${nn}</td>
     <td className="mono text-center text-[13px] font-semibold text-sky-200 border-b border-sky-400/10 px-2">${t[p.id]??0}</td>
    </tr>`)});
  });
  const cov=[];teamsSorted().filter(tm=>wsOf(tm.id).length).forEach(tm=>{cov.push([tm,'am',`${tm.name} · ${tm.lead} · утро`],[tm,'pm',`${tm.name} · ${tm.lead} · вечер`])});
  const covN=(tm,k,d)=>tm?wsOf(tm.id).filter(p=>{const c=code(p.id,d);return k==='am'?(c==='У'||c==='ПД'):(c==='В'||c==='ПД')}).length:S.people.filter(p=>code(p.id,d)==='Н').length;
- return html`<section className="glass rounded-2xl p-4 sm:p-6 mt-5">
+ const chip=(c,i,big)=>html`<button key=${c} onClick=${()=>setBrush(brush===c?null:c)} aria-pressed=${brush===c} title=${CODE[c][0]+(i<9?` · клавиша ${i+1}`:'')} className=${'shrink-0 relative min-w-[46px] '+(big?'min-h-[46px] text-[15px]':'min-h-[38px] text-[13px]')+' px-2 rounded-lg ring-1 font-bold transition-all '+CODE[c][1]+(brush===c?' outline outline-2 outline-[#38BDF8] scale-105':'')}>${c}<span className="hidden md:block absolute -top-1.5 -right-1 mono text-[9px] leading-none px-[3px] py-[2px] rounded bg-slate-800 text-slate-300 ring-1 ring-slate-600">${i+1}</span></button>`;
+ const pkP=pk&&P(pk.pid);
+ const picker=pk&&pkP?(mob?html`<${Sheet} title=${pkP.n} sub=${dLabel(pk.d)+' · сейчас: '+(CODE[code(pkP.id,pk.d)]||CODE[''])[0]} onClose=${()=>setPk(null)}>
+   <div className="grid grid-cols-3 gap-2.5">${CODES.map(c=>html`<button key=${c} onClick=${()=>set(c)} className=${'min-h-[64px] rounded-2xl ring-1 flex flex-col items-center justify-center gap-0.5 '+CODE[c][1]+(code(pkP.id,pk.d)===c?' outline outline-2 outline-[#38BDF8]':'')}><span className="text-[19px] font-bold leading-none">${c}</span><span className="text-[11px] opacity-80 leading-tight px-1 text-center">${CODE[c][0].replace(/ \(.*\)/,'')}</span></button>`)}</div>
+   <button onClick=${()=>set('')} className="mt-2.5 w-full min-h-[54px] rounded-2xl ring-1 ring-slate-500/40 text-[16px] font-semibold text-slate-200 inline-flex items-center justify-center gap-2"><${Ic} n="Eraser" s=${18}/>Стереть</button>
+  </${Sheet}>`
+  :html`<${Portal}><div data-pick className="fixed z-50 panel card3d rounded-xl p-2 grid grid-cols-3 gap-1.5 w-[252px]" style=${{left:pk.x,top:pk.y}}>
+   ${CODES.map(c=>html`<button key=${c} onClick=${()=>set(c)} title=${CODE[c][0]} className=${'min-h-[42px] rounded-lg ring-1 text-[14px] font-bold hover:scale-105 transition-transform '+CODE[c][1]}>${c}</button>`)}
+   <button onClick=${()=>set('')} className="min-h-[42px] rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-200">Стереть</button>
+  </div></${Portal}>`):null;
+ return html`<section className="panel rounded-2xl p-3.5 sm:p-6 mt-5">
   <div className="flex flex-wrap items-end justify-between gap-3">
-   <div>${label('Table2','Смены')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2></div>
-   <div className="flex flex-wrap gap-2">${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[40px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}${st.canEdit?html`<${Recalc}/>`:null}<${XlBtn} run=${exportWork}/></div>
+   <div>${label('Table2','Смены')}<h2 className="text-[24px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2></div>
+   <div className="flex flex-wrap gap-2">${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[44px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}${st.canEdit?html`<button onClick=${()=>setTpl(true)} className=${btn+' glass text-[14px] text-sky-100 hover:text-white min-h-[44px]'}><${Ic} n="CalendarRange" s=${16}/>Заполнить шаблоном</button><${Recalc}/>`:null}<${XlBtn} run=${exportWork}/></div>
   </div>
   ${st.canEdit?html`<div className="flex flex-wrap items-center gap-1.5 mt-4">
-   <span className="inline-flex items-center gap-1.5 text-[13px] text-[#8A9AB5] mr-1"><${Ic} n="Brush" s=${15}/>Кисть:</span>
-   ${CODES.map(c=>html`<button key=${c} onClick=${()=>setBrush(brush===c?null:c)} aria-pressed=${brush===c} title=${CODE[c][0]} className=${'min-w-[44px] min-h-[36px] px-2 rounded-lg ring-1 text-[13px] font-semibold transition-all '+CODE[c][1]+(brush===c?' outline outline-2 outline-[#38BDF8] scale-105':'')}>${c}</button>`)}
-   <button onClick=${()=>setBrush(brush==='∅'?null:'∅')} aria-pressed=${brush==='∅'} className=${'min-h-[36px] px-3 rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-300 '+(brush==='∅'?'outline outline-2 outline-[#38BDF8]':'')}>Стереть</button>
-   ${brush?html`<button onClick=${()=>setBrush(null)} className="min-h-[36px] px-3 rounded-lg text-[13px] text-sky-200 hover:text-white">Выключить кисть</button>`:null}
-   ${st.undo?html`<button onClick=${doUndo} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-[13px] text-[#8A9AB5] hover:text-white"><${Ic} n="Undo2" s=${15}/>Отменить</button>`:null}
+   <span className="inline-flex items-center gap-1.5 text-[13px] text-[#9fb0cc] mr-1"><${Ic} n="Brush" s=${15}/>Кисть:</span>
+   ${CODES.map((c,i)=>chip(c,i))}
+   <button onClick=${()=>setBrush(brush==='∅'?null:'∅')} aria-pressed=${brush==='∅'} title="Стереть · клавиша 0" className=${'min-h-[38px] px-3 rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-200 '+(brush==='∅'?'outline outline-2 outline-[#38BDF8]':'')}>Стереть</button>
+   ${st.undo?html`<button onClick=${doUndo} title="Ctrl+Z" className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg text-[13px] text-[#9fb0cc] hover:text-white"><${Ic} n="Undo2" s=${15}/>Отменить</button>`:null}
   </div>
-  <p className="text-[13px] text-[#8A9AB5] mt-2">${brush?'Кисть включена: нажимайте на клетки или ведите по ним, зажав кнопку мыши.':'Нажмите на клетку, чтобы выбрать смену, или включите кисть, чтобы заполнять подряд.'}</p>`:null}
-  <div className="flex flex-wrap gap-x-4 gap-y-2 my-4 text-[13px] text-[#8A9AB5]">${CODES.map(c=>html`<span key=${c} className="inline-flex items-center gap-1.5"><i className=${'not-italic inline-grid place-items-center min-w-[28px] h-[22px] px-1 rounded ring-1 text-[11px] font-semibold '+CODE[c][1]}>${c}</i>${CODE[c][0]}</span>`)}</div>
-  <div className="overflow-auto max-h-[calc(100vh-96px)] rounded-xl border border-sky-400/15">
+  <p className="text-[13px] text-[#9fb0cc] mt-2">${brush?'Кисть включена: нажимайте на клетки или ведите по ним — мышью с зажатой кнопкой или пальцем.':'Нажмите на клетку, чтобы выбрать смену, или включите кисть, чтобы заполнять подряд.'}<span className="hidden md:inline"> Клавиши: 1–9 — кисть, 0 — стереть, Esc — выключить, Ctrl+Z — отменить.</span></p>`:null}
+  ${st.focus?html`<div className="mt-3"><${FocusChip}/></div>`:null}
+  <div className="flex flex-wrap gap-x-4 gap-y-2 my-4 text-[13px] text-[#9fb0cc]">${CODES.map(c=>html`<span key=${c} className="inline-flex items-center gap-1.5"><i className=${'not-italic inline-grid place-items-center min-w-[28px] h-[22px] px-1 rounded ring-1 text-[11px] font-bold '+CODE[c][1]}>${c}</i>${CODE[c][0]}</span>`)}</div>
+  <div className="overflow-auto max-h-[calc(100dvh-170px)] md:max-h-[calc(100vh-96px)] rounded-xl border border-sky-400/20 bg-[#0a1120] overscroll-contain">
    <table className="border-separate border-spacing-0 w-full">
     <thead><tr>
-     <th className="sticky left-0 top-0 z-30 bg-[#0d1526] text-left px-3 py-2 text-[13px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Сотрудник</th>
-     ${vis.map(d=>{const we=['Сб','Вс'].includes(wdOf(d));return html`<th key=${d} className=${'sticky top-0 z-20 px-1 py-1.5 text-center border-b border-sky-400/20 '+(isToday(d)?'bg-[#00A3FF] text-white':'bg-[#0d1526]')}><span className="mono block text-[14px] font-semibold">${d}</span><span className=${'block text-[11px] font-medium '+(isToday(d)?'text-sky-100':we?'text-amber-300/80':'text-[#8A9AB5]')}>${wdOf(d)}</span></th>`})}
-     <th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Смен</th><th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-[#8A9AB5] border-b border-sky-400/20">Ночей</th><th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-sky-300 border-b border-sky-400/20">Линия, ч</th>
+     <th className="sticky left-0 top-0 z-30 bg-[#0d1526] text-left px-2 md:px-3 py-2 text-[13px] font-semibold text-[#9fb0cc] border-b border-sky-400/25">Сотрудник</th>
+     ${vis.map(d=>{const we=['Сб','Вс'].includes(wdOf(d));return html`<th key=${d} className=${'sticky top-0 z-20 px-1 py-1.5 text-center border-b border-sky-400/25 '+(isToday(d)?'bg-[#00A3FF] text-white':'bg-[#0d1526] text-white')}><span className="mono block text-[14px] font-semibold">${d}</span><span className=${'block text-[11px] font-medium '+(isToday(d)?'text-sky-100':we?'text-amber-300':'text-[#9fb0cc]')}>${wdOf(d)}</span></th>`})}
+     <th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-[#9fb0cc] border-b border-sky-400/25">Смен</th><th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-[#9fb0cc] border-b border-sky-400/25">Ночей</th><th className="sticky top-0 z-20 bg-[#0d1526] px-2 text-[12px] font-semibold text-sky-300 border-b border-sky-400/25">Линия, ч</th>
     </tr></thead>
     <tbody>${rows}
-     <tr><td colSpan=${cols} className="sticky left-0 px-3 pt-5 pb-1.5 text-[12px] font-semibold text-sky-300/90 bg-[#0b1222]">Покрытие (ПД считается и утром, и вечером) — красным дыра</td></tr>
-     ${cov.map(([tm,k,l])=>html`<tr key=${tm.id+k}><td className="sticky left-0 bg-[#0b1222] px-3 py-1 text-[13px] text-slate-300 whitespace-nowrap">${l}</td>${vis.map(d=>{const n=covN(tm,k,d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-400':'text-white font-bold bg-rose-500/70')}>${n}</td>`})}<td colSpan="3"></td></tr>`)}
-     <tr><td className="sticky left-0 bg-[#0b1222] px-3 py-1 text-[13px] text-slate-300">Ночь · весь ОП</td>${vis.map(d=>{const n=covN(null,'n',d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-400':'text-white font-bold bg-rose-500/70')}>${n}</td>`})}<td colSpan="3"></td></tr>
+     <tr><td colSpan=${cols} className="px-0 pt-5 pb-1.5 bg-[#0b1222]"><span className="sticky left-0 inline-block px-3 text-[12px] font-semibold text-sky-300 whitespace-nowrap">Покрытие (ПД считается и утром, и вечером) — красным дыра</span></td></tr>
+     ${cov.map(([tm,k,l])=>html`<tr key=${tm.id+k}><td className="sticky left-0 z-10 bg-[#0b1222] px-2 md:px-3 py-1 text-[13px] text-slate-200 whitespace-nowrap"><span className="block max-w-[118px] md:max-w-none truncate" title=${l}>${mob?`${tm.lead||tm.name} · ${k==='am'?'утро':'вечер'}`:l}</span></td>${vis.map(d=>{const n=covN(tm,k,d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-300':'text-white font-bold bg-rose-500/75')}>${n}</td>`})}<td colSpan="3"></td></tr>`)}
+     <tr><td className="sticky left-0 z-10 bg-[#0b1222] px-2 md:px-3 py-1 text-[13px] text-slate-200 whitespace-nowrap">Ночь · весь ОП</td>${vis.map(d=>{const n=covN(null,'n',d);return html`<td key=${d} className=${'mono text-center text-[12px] '+(n?'text-slate-300':'text-white font-bold bg-rose-500/75')}>${n}</td>`})}<td colSpan="3"></td></tr>
     </tbody>
    </table>
   </div>
-  ${!ppl.length?html`<p className="mt-4 text-[#8A9AB5]">В составе пока никого: добавьте людей на вкладке «Команда».</p>`:null}
-  ${pk?html`<${Portal}><div data-pick className="fixed z-50 glass rounded-xl p-2 grid grid-cols-3 gap-1.5 w-[248px]" style=${{left:pk.x,top:pk.y}}>
-   ${CODES.map(c=>html`<button key=${c} onClick=${()=>set(c)} className=${'min-h-[40px] rounded-lg ring-1 text-[13px] font-semibold hover:scale-105 transition-transform '+CODE[c][1]}>${c}</button>`)}
-   <button onClick=${()=>set('')} className="min-h-[40px] rounded-lg ring-1 ring-slate-500/30 text-[13px] text-slate-300">Стереть</button>
-  </div></${Portal}>`:null}
+  ${!ppl.length?html`<p className="mt-4 text-[#9fb0cc]">В составе пока никого: добавьте людей на вкладке «Команда».</p>`:null}
+  ${brush?html`<div aria-hidden="true" className="h-[120px] md:h-[76px]"></div>`:null}
+  ${picker}
+  ${brush&&st.canEdit?html`<${Portal}><div className="fixed z-40 left-1/2 -translate-x-1/2 w-[min(820px,calc(100vw-16px))] bottom-[calc(88px+var(--safe-b))] md:bottom-5 panel glow rounded-2xl p-2 fade">
+   <div className="flex items-center gap-1.5 overflow-x-auto">
+    <span className="shrink-0 inline-flex items-center gap-1 px-1.5 text-[12px] font-semibold text-sky-300"><${Ic} n="Brush" s=${15}/>Кисть</span>
+    ${CODES.map((c,i)=>chip(c,i,true))}
+    <button onClick=${()=>setBrush(brush==='∅'?null:'∅')} aria-pressed=${brush==='∅'} className=${'shrink-0 min-h-[46px] px-3 rounded-lg ring-1 ring-slate-500/40 text-[14px] text-slate-200 '+(brush==='∅'?'outline outline-2 outline-[#38BDF8]':'')}>Стереть</button>
+    ${st.undo?html`<button onClick=${doUndo} aria-label="Отменить" title="Отменить (Ctrl+Z)" className="shrink-0 grid place-items-center w-11 h-[46px] rounded-lg text-sky-200 hover:bg-sky-400/10"><${Ic} n="Undo2" s=${18}/></button>`:null}
+    <button onClick=${()=>setBrush(null)} className="shrink-0 inline-flex items-center gap-1.5 min-h-[46px] px-3 rounded-lg bg-[#00A3FF] text-white text-[14px] font-semibold"><${Ic} n="Check" s=${16}/>Готово</button>
+   </div></div></${Portal}>`:null}
+  ${tpl?html`<${TemplateDialog} close=${()=>setTpl(false)}/>`:null}
  </section>`;
+}
+
+// ---- шаблон смен (2/2, 3/3, 5/2) ----
+const PATS=[['2/2','2/2'],['3/3','3/3'],['5/2','5/2 (пн–пт)']];
+function TemplateDialog({close}){
+ const ppl=roster();const D=days();const last=D.length;
+ const from0=S.month===TODAY_M?TODAY_D:1;
+ const [f,setF]=useState(()=>({pid:st.focus&&ppl.some(p=>p.id===st.focus)?st.focus:(ppl[0]?.id||''),pat:'2/2',work:'У',from:from0,to:last,start:'work',over:false}));
+ const set=k=>e=>setF({...f,[k]:e.target.type==='checkbox'?e.target.checked:e.target.value});
+ const a=Math.min(+f.from,+f.to),b=Math.max(+f.from,+f.to);
+ const list=[];for(let d=a;d<=b;d++){let w;if(f.pat==='5/2')w=!['Сб','Вс'].includes(wdOf(d));else{const [x,y]=f.pat.split('/').map(Number);w=((d-a+(f.start==='work'?0:x))%(x+y))<x}list.push([d,w?f.work:'-'])}
+ const p=P(f.pid);
+ const will=p?list.filter(([d,c])=>(f.over||!code(p.id,d))&&code(p.id,d)!==c):[];
+ const skipped=p?list.filter(([d])=>!f.over&&code(p.id,d)).length:0;
+ const go=()=>{if(!p||!will.length)return;snapUndo(`шаблон ${f.pat} · ${short(p.n)}`);let n=0;const touched=[];
+  will.forEach(([d,c])=>{if(applyCode(p.id,d,c)){n++;touched.push(d)}});saveShift(p.id);
+  let fx=0;touched.forEach(d=>{if(!isPast(d)&&S.line[d])fx+=solve(d,true)});
+  toast(`Шаблон ${f.pat}: ${short(p.n)}, заполнено клеток: ${n}`+(fx?` · линия поправлена (${fx} ч)`:''));emit();close()};
+ const L=(lab,el,extra='')=>html`<label className=${'grid gap-1.5 text-[13px] text-[#9fb0cc] '+extra}>${lab}${el}</label>`;
+ const dsel=k=>html`<select value=${f[k]} onChange=${set(k)} className=${field}>${D.map(d=>html`<option key=${d} value=${d}>${d} ${wdOf(d).toLowerCase()}${isPast(d)?' · прошёл':''}</option>`)}</select>`;
+ return html`<${Modal} title="Заполнить шаблоном" sub=${mLabel(S.month)+'. Рабочие дни — выбранная смена, выходные — «-»'} close=${close} wide=${true}>
+  <div className="grid gap-3.5">
+   ${L('Сотрудник',html`<select value=${f.pid} onChange=${set('pid')} className=${field}>${ppl.map(x=>html`<option key=${x.id} value=${x.id}>${x.n} · ${teamOf(x)?.lead||''}</option>`)}</select>`)}
+   <div className="grid grid-cols-2 gap-3">
+    ${L('Шаблон',html`<select value=${f.pat} onChange=${set('pat')} className=${field}>${PATS.map(([k,t])=>html`<option key=${k} value=${k}>${t}</option>`)}</select>`)}
+    ${L('Смена в рабочие дни',html`<select value=${f.work} onChange=${set('work')} className=${field}>${['У','В','ПД'].map(c=>html`<option key=${c} value=${c}>${c} — ${CODE[c][0]}</option>`)}</select>`)}
+   </div>
+   <div className="grid grid-cols-2 gap-3">${L('С дня',dsel('from'))}${L('По день',dsel('to'))}</div>
+   ${f.pat!=='5/2'?L('Первый день диапазона',html`<select value=${f.start} onChange=${set('start')} className=${field}><option value="work">рабочий</option><option value="off">выходной</option></select>`):null}
+   <label className="flex items-start gap-3 min-h-[40px] cursor-pointer"><input type="checkbox" checked=${f.over} onChange=${set('over')} className="mt-1 w-5 h-5 accent-[#00A3FF]"/><span><span className="block text-[14px] text-white">Перезаписать уже заполненные дни</span><span className="block text-[12px] text-[#9fb0cc]">Выключено — заполняются только пустые клетки${skipped?` (пропустим ${skipped})`:''}.</span></span></label>
+   <div>
+    <div className="text-[13px] text-[#9fb0cc] mb-1.5">Как получится · изменится клеток: <span className="mono text-white">${will.length}</span></div>
+    <div className="flex flex-wrap gap-1">${list.map(([d,c])=>{const ch=will.some(x=>x[0]===d);return html`<span key=${d} title=${`${d}: ${CODE[c][0]}`} className=${'inline-grid place-items-center w-[38px] h-[42px] rounded-md ring-1 text-[12px] font-bold leading-none '+CODE[c][1]+(ch?'':' opacity-35')}><span>${c}</span><span className="mono text-[9.5px] font-medium opacity-80">${d}</span></span>`})}</div>
+   </div>
+  </div>
+  <div className="flex flex-wrap items-center gap-2 mt-6">
+   <button onClick=${go} disabled=${!will.length} className=${btnMain+' disabled:opacity-40'}><${Ic} n="Check" s=${18}/>Заполнить</button>
+   <button onClick=${close} className=${btnGlass}>Отмена</button>
+  </div>
+ </${Modal}>`;
+}
+
+// ---- сводка по человеку ----
+function PersonCard(){
+ const p=P(st.card);const close=()=>{st.card=null;emit()};
+ if(!p)return null;
+ const s=S.sh[p.id]||{};const v=Object.values(s);const {t,rc}=totals(null);
+ const cnt={};v.forEach(c=>{cnt[c]=(cnt[c]||0)+1});
+ const shifts=v.filter(c=>['У','В','ПД','Н','Р'].includes(c)).length,nn=cnt['Н']||0;
+ const D=days();
+ const duty=D.map(d=>({d,hs:hoursOf(p.id,d),am:S.line[d]?.am===p.id,pm:S.line[d]?.pm===p.id})).filter(x=>x.hs.length||x.am||x.pm);
+ const byH=H.map((hh,i)=>D.filter(d=>S.line[d]&&S.line[d].b[i]===p.id).length);const mx=Math.max(1,...byH);
+ const tm=teamOf(p);const mg=p.mgr&&P(p.mgr);const on=st.focus===p.id;
+ const tile=(lab,val,acc)=>html`<div className="rounded-xl solid p-3"><div className="text-[12px] text-[#9fb0cc]">${lab}</div><div className=${'mono text-[22px] font-semibold leading-tight '+(acc||'text-white')}>${val}</div></div>`;
+ return html`<${Modal} title=${p.n} sub=${[p.g,tm?`${tm.name} · ${tm.lead||''}`:'',mg?`руководитель: ${short(mg.n)}`:''].filter(Boolean).join(' · ')} close=${close} wide=${true}>
+  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+   ${tile('Смен',shifts)}${tile('Ночей',nn,'text-sky-200')}${tile('На линии',`${t[p.id]||0} ч`,'text-[#38BDF8]')}${tile('Ролей',rc[p.id]||0,'text-amber-200')}
+  </div>
+  <div className="flex flex-wrap gap-1.5 mt-3">${CODES.filter(c=>cnt[c]).map(c=>html`<span key=${c} className=${'inline-flex items-center gap-1 rounded-md ring-1 px-2 py-1 text-[12px] font-bold '+CODE[c][1]}>${c}<span className="mono font-medium">×${cnt[c]}</span></span>`)}${!v.length?html`<span className="text-[13px] text-[#9fb0cc]">Смен в этом месяце нет.</span>`:null}
+   ${!onLine(p)?html`<span className="rounded-md px-2 py-1 text-[12px] bg-amber-400/15 text-amber-100 ring-1 ring-amber-400/40">не на линии</span>`:null}${p.no8?html`<span className="rounded-md px-2 py-1 text-[12px] bg-slate-400/10 text-slate-200 ring-1 ring-slate-400/30">не на 8:00</span>`:null}</div>
+  <div className="mt-5">
+   <div className="text-[13px] font-semibold text-sky-300 mb-2">В какие часы дежурит</div>
+   <div className="grid grid-cols-14 gap-1 items-end h-[84px]" style=${{gridTemplateColumns:'repeat(14,minmax(0,1fr))'}}>${byH.map((n,i)=>html`<div key=${i} className="flex flex-col items-center justify-end h-full gap-1" title=${`${pad(H[i])}:00 — ${n} раз`}>
+    <span className="mono text-[10px] text-slate-300">${n||''}</span>
+    <span className=${'w-full rounded-t '+(n?'bg-gradient-to-t from-[#00A3FF] to-[#7dd3fc]':'bg-slate-700/60')} style=${{height:(n?Math.max(10,n/mx*52):3)+'px'}}></span></div>`)}</div>
+   <div className="grid gap-1 mt-1" style=${{gridTemplateColumns:'repeat(14,minmax(0,1fr))'}}>${H.map(hh=>html`<span key=${hh} className="mono text-center text-[10px] text-[#9fb0cc]">${hh}</span>`)}</div>
+  </div>
+  <div className="mt-5">
+   <div className="text-[13px] font-semibold text-sky-300 mb-2">Дежурства по дням · ${mLabel(S.month)}</div>
+   ${duty.length?html`<ul className="grid gap-1 max-h-[34vh] overflow-y-auto pr-1">${duty.map(x=>html`<li key=${x.d} className=${'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-[14px] '+(isToday(x.d)?'bg-[#00A3FF]/20 ring-1 ring-[#38BDF8]/60':'bg-slate-900/80')+(isPast(x.d)?' opacity-60':'')}>
+     <span className="mono w-[52px] shrink-0 text-white">${x.d} <span className="text-[#9fb0cc]">${wdOf(x.d).toLowerCase()}</span></span>
+     <span className="mono text-sky-100">${x.hs.length?hRange(x.hs):'—'}</span>
+     ${x.am?html`<span className="rounded px-1.5 py-px text-[11px] bg-sky-400/20 text-sky-100 ring-1 ring-sky-400/40">за 8–15</span>`:null}${x.pm?html`<span className="rounded px-1.5 py-px text-[11px] bg-indigo-400/25 text-indigo-100 ring-1 ring-indigo-300/40">ответственный</span>`:null}
+     <span className=${'ml-auto rounded px-1.5 py-px text-[11px] font-bold ring-1 '+(CODE[code(p.id,x.d)]||CODE[''])[1]}>${code(p.id,x.d)||'·'}</span></li>`)}</ul>`
+   :html`<p className="text-[14px] text-[#9fb0cc]">В этом месяце на линии не стоит.</p>`}
+  </div>
+  <div className="flex flex-wrap items-center gap-2 mt-6">
+   <button onClick=${()=>{st.focus=on?null:p.id;emit()}} className=${on?btnGlass:btnMain}><${Ic} n="Crosshair" s=${17}/>${on?'Снять подсветку':'Подсветить в графике и на линии'}</button>
+   <button onClick=${close} className=${btnGlass}>Закрыть</button>
+  </div>
+ </${Modal}>`;
 }
 
 // ---- команда: оргструктура ----
@@ -543,8 +839,8 @@ function OrgDialog({d,close}){
  const sibs=t?kids(t.parent||''):p?(p.mgr&&P(p.mgr)&&P(p.mgr).team===p.team?subsOf(P(p.mgr)):topOf(p.team)):null;
  const L=(lab,el,extra='')=>html`<label className=${'grid gap-1.5 text-[13px] text-[#8A9AB5] '+extra}>${lab}${el}</label>`;
  const chk=(k,lab,hint)=>html`<label className="flex items-start gap-3 min-h-[40px] cursor-pointer"><input type="checkbox" checked=${f[k]} onChange=${set(k)} className="mt-1 w-5 h-5 accent-[#00A3FF]"/><span><span className="block text-[14px] text-white">${lab}</span><span className="block text-[12px] text-[#8A9AB5]">${hint}</span></span></label>`;
- return html`<${Portal}><div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#060913]/70 backdrop-blur-sm" onPointerDown=${e=>{if(e.target===e.currentTarget)close()}}>
-  <div role="dialog" aria-modal="true" aria-label=${title} className="glass glow rounded-2xl w-full max-w-[460px] max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+ return html`<${Portal}><div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[#02040a]/70 backdrop-blur-sm fade" onPointerDown=${e=>{if(e.target===e.currentTarget)close()}}>
+  <div role="dialog" aria-modal="true" aria-label=${title} className="panel glow card3d rounded-2xl w-full max-w-[460px] max-h-[92vh] overflow-y-auto p-5 sm:p-6">
    <div className="flex items-center justify-between gap-3 mb-4"><h2 className="text-[22px] font-semibold text-white">${title}</h2>
     <button onClick=${close} aria-label="Закрыть" className=${ORG_BTN}><${Ic} n="X" s=${18}/></button></div>
    <div className="grid gap-3.5">
@@ -589,10 +885,25 @@ function Team(){
  useEffect(()=>{const ro=new ResizeObserver(()=>{if(inner.current&&box.current)setDim({w:inner.current.offsetWidth,h:inner.current.offsetHeight,cw:box.current.clientWidth})});
   inner.current&&ro.observe(inner.current);box.current&&ro.observe(box.current);return()=>ro.disconnect()},[]);
  const centered=useRef(false);
- const pan=e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[draggable=true],button,a,input,select'))return;const b=box.current,x0=e.clientX,y0=e.clientY,l0=b.scrollLeft,t0=b.scrollTop;
-  const mv=ev=>{b.scrollLeft=l0-(ev.clientX-x0);b.scrollTop=t0-(ev.clientY-y0)};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
  useEffect(()=>{const b=box.current;if(!b||!dim.w||centered.current)return;requestAnimationFrame(()=>{centered.current=true;if(b.scrollWidth>b.clientWidth)b.scrollLeft=(b.scrollWidth-b.clientWidth)/2})},[dim.w]);
  const fit=dim.w?Math.max(.25,Math.min(1,(dim.cw-8)/dim.w)):1;const sc=z==='fit'?fit:z??(fit>=.55?fit:.72);
+ // масштаб вокруг точки (пинч двумя пальцами, Ctrl+колесо)
+ const scR=useRef(sc);scR.current=sc;const pend=useRef(null);const pts=useRef(new Map());const g=useRef(null);
+ useLayoutEffect(()=>{const b=box.current,p=pend.current;if(!b||!p)return;pend.current=null;b.scrollLeft=p.x;b.scrollTop=p.y},[sc]);
+ const zoomAt=(ns,cx,cy)=>{const b=box.current;if(!b)return;const r=b.getBoundingClientRect(),mx=cx-r.left,my=cy-r.top,s0=scR.current;ns=Math.max(.25,Math.min(1.4,ns));if(Math.abs(ns-s0)<.002)return;
+  const px=(b.scrollLeft+mx)/s0,py=(b.scrollTop+my)/s0;pend.current={x:px*ns-mx,y:py*ns-my};scR.current=ns;setZ(+ns.toFixed(3))};
+ useEffect(()=>{const b=box.current;if(!b)return;const w=e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomAt(scR.current*(e.deltaY<0?1.1:1/1.1),e.clientX,e.clientY)};b.addEventListener('wheel',w,{passive:false});return()=>b.removeEventListener('wheel',w)},[]);
+ const pan=e=>{const b=box.current;
+  if(e.pointerType==='mouse'){if(e.button!==0||e.target.closest('[draggable=true],button,a,input,select'))return;const x0=e.clientX,y0=e.clientY,l0=b.scrollLeft,t0=b.scrollTop;
+   const mv=ev=>{b.scrollLeft=l0-(ev.clientX-x0);b.scrollTop=t0-(ev.clientY-y0)};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
+  if(!pts.current.size&&e.target.closest('button,a,input,select'))return;
+  pts.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.current.size===1)g.current={k:'pan',x:e.clientX,y:e.clientY,l:b.scrollLeft,t:b.scrollTop};
+  else if(pts.current.size===2){const [a,c]=[...pts.current.values()];g.current={k:'pinch',d:Math.hypot(a.x-c.x,a.y-c.y)||1,s:scR.current}}};
+ const tmove=e=>{if(e.pointerType==='mouse'||!pts.current.has(e.pointerId))return;pts.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const G=g.current,b=box.current;if(!G)return;
+  if(G.k==='pan'&&pts.current.size===1){b.scrollLeft=G.l-(e.clientX-G.x);b.scrollTop=G.t-(e.clientY-G.y)}
+  else if(G.k==='pinch'&&pts.current.size>=2){const [a,c]=[...pts.current.values()];zoomAt(G.s*Math.hypot(a.x-c.x,a.y-c.y)/G.d,(a.x+c.x)/2,(a.y+c.y)/2)}};
+ const tup=e=>{if(!pts.current.delete(e.pointerId))return;if(pts.current.size===1){const [a]=[...pts.current.values()];const b=box.current;g.current={k:'pan',x:a.x,y:a.y,l:b.scrollLeft,t:b.scrollTop}}else if(!pts.current.size)g.current=null};
  const drop=(kind,id)=>{
   if(!drag)return null;
   if(drag.kind==='person'){const p=P(drag.id);if(!p)return null;
@@ -631,7 +942,7 @@ function Team(){
  const personLi=p=>html`<li key=${p.id}>${personCard(p)}${branch(subsOf(p),[],false)}</li>`;
  const teamLi=t=>{const x=dnd('team',t.id);const top=topOf(t.id);const ch=kids(t.id);const n=S.people.filter(p=>p.team===t.id).length;
   return html`<li key=${t.id}>
-   <div ...${x.props} className=${'relative w-[190px] glass rounded-2xl px-3 py-3 text-center transition-all duration-150'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
+   <div ...${x.props} className=${'relative w-[190px] rounded-2xl px-3 py-3 text-center transition-all duration-150 bg-[#0d1830] border border-sky-400/35 shadow-[0_10px_30px_-12px_rgba(0,0,0,.8)]'+(ed?' cursor-grab active:cursor-grabbing':'')+ring(x)}>
     ${grip}
     <div className="flex items-center justify-center gap-1.5"><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-[#00A3FF]/20 text-sky-100 ring-1 ring-sky-400/35">${t.role||'ВС'}</span><span className="rounded-md px-1.5 py-px text-[11px] font-semibold bg-slate-400/10 text-slate-200 ring-1 ring-slate-400/25">${t.touch||'—'}</span><span className="mono text-[11px] text-[#8A9AB5]">${n} чел.</span></div>
     <div className="mt-1.5 text-[15.5px] font-semibold text-white leading-snug">${t.lead||'Руководитель не указан'}</div>
@@ -643,10 +954,10 @@ function Team(){
  const rx=dnd('root','root');const all=[...kids(''),...S.teams.filter(t=>t.parent&&!S.teams.some(u=>u.id===t.parent))];
  const zb=(icon,lab,fn,act)=>html`<button onClick=${fn} title=${lab} aria-label=${lab} className=${'grid place-items-center w-9 h-9 rounded-lg transition-colors '+(act?'bg-[#00A3FF]/20 text-white':'text-sky-200/80 hover:text-white hover:bg-sky-400/10')}><${Ic} n=${icon} s=${17}/></button>`;
  const nT=S.teams.length,wT=nT%10===1&&nT%100!==11?'ветка':[2,3,4].includes(nT%10)&&![12,13,14].includes(nT%100)?'ветки':'веток';
- return html`<section className="glass rounded-2xl p-4 sm:p-6 mt-5">
+ return html`<section className="panel rounded-2xl p-3.5 sm:p-6 mt-5">
   <div className="flex flex-wrap items-end justify-between gap-3">
    <div>${label('Network','Состав')}<h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-white">Оргструктура</h2>
-    <p className="text-[14px] text-[#8A9AB5] mt-1">${S.people.length} сотрудников · ${nT} ${wT} · в графике ${S.people.filter(p=>p.ws!==false).length}</p></div>
+    <p className="text-[14px] text-[#9fb0cc] mt-1">${S.people.length} сотрудников · ${nT} ${wT} · в графике ${S.people.filter(p=>p.ws!==false).length}</p></div>
    <div className="flex flex-wrap items-center gap-2">
     <div className="glass inline-flex items-center gap-0.5 p-1 rounded-xl">
      ${zb('ZoomOut','Мельче',()=>setZ(Math.max(.25,+(sc-.1).toFixed(2))))}
@@ -658,8 +969,9 @@ function Team(){
   </div>
   ${ed?html`<div className="mt-4 grid gap-1 rounded-xl border border-sky-400/20 bg-[#00A3FF]/5 px-4 py-3 text-[13px] text-sky-100/90">
    <span><b className="text-white">Перетаскивайте карточки.</b> Сотрудника на ВС — перевести в его ветку. Сотрудника на сотрудника — сделать подчинённым. Ветку на ветку — вложить, ветку на отдел — вынести наверх.</span>
-   <span className="text-[#8A9AB5]">Пустое место схемы можно тянуть мышью, чтобы листать. Карандаш — изменить, удалить, поменять порядок. Все изменения сразу видны в графике работы. С телефона всё делается через карандаш.</span></div>`:null}
-  <div ref=${box} onPointerDown=${pan} className="mt-6 overflow-auto pb-3 max-h-[78vh] cursor-grab active:cursor-grabbing select-none">
+   <span className="text-[#9fb0cc]">Пустое место схемы можно тянуть мышью, чтобы листать, Ctrl+колесо — масштаб. Карандаш — изменить, удалить, поменять порядок. Все изменения сразу видны в графике работы. С телефона всё делается через карандаш.</span></div>`:null}
+  <p className="md:hidden mt-3 text-[13px] text-[#9fb0cc]">Схему двигайте одним пальцем, масштаб — двумя.</p>
+  <div ref=${box} onPointerDown=${pan} onPointerMove=${tmove} onPointerUp=${tup} onPointerCancel=${tup} className="mt-6 overflow-auto pb-3 max-h-[70vh] md:max-h-[78vh] cursor-grab active:cursor-grabbing select-none touch-none overscroll-contain rounded-xl">
    <div style=${{width:dim.w*sc||'auto',height:dim.h*sc||'auto',margin:'0 auto'}}>
     <div ref=${inner} className="org" style=${{transform:`scale(${sc})`,transformOrigin:'0 0',width:'max-content'}}>
      <ul><li>
@@ -714,7 +1026,7 @@ async function exportLine(){
  H.forEach((h,i)=>xRow(ws,rn++,[`${pad(h)}:00–${pad(h+1)}:00`,...D.map(d=>S.line[d]?sn(S.line[d].b[i]):'')],{fill:(v,k)=>k&&i===6&&v?'DBEAFE':k&&i===13&&v?'E0E7FF':null}));
  xRow(ws,rn++,['Отвечает за смену 8:00–15:00',...D.map(d=>S.line[d]?sn(S.line[d].am):'')],{bold:1,wrap:1});
  xRow(ws,rn++,['Ответственный за день и смену 15:00–22:00',...D.map(d=>S.line[d]?sn(S.line[d].pm):'')],{bold:1,wrap:1});
- xRow(ws,rn++,['Ночь 22:00–08:00',...D.map(d=>{const x=nightOf(d);return x?short(x.n):''})],{bold:1,wrap:1});
+ xRow(ws,rn++,['Ночь 22:00–08:00',...D.map(d=>nightNames(d,x=>short(x.n)))],{bold:1,wrap:1});
  ws.getColumn(1).width=28;D.forEach((_,i)=>ws.getColumn(2+i).width=14);
  ws.views=[{state:'frozen',xSplit:1,ySplit:4}];
  const w2=wb.addWorksheet('Часы на линии');
@@ -746,7 +1058,7 @@ function Gate(){
   const login=em.trim().toLowerCase();const email=mode==='view'?CFG.viewEmail:(CFG.editEmail||(login.includes('@')?login:login+'@'+(CFG.domain||'xolchade.dev')));
   const {error}=await sb.auth.signInWithPassword({email,password:pw});setBusy(false);
   if(error)setMsg(/fetch|network/i.test(error.message)?'Нет связи с базой. Проверьте интернет и попробуйте ещё раз.':mode==='view'?'Пароль не подошёл. Уточните его у своего ВС.':CFG.editEmail?'Пароль не подошёл.':'Логин или пароль не подошли.')};
- const card=(icon,title,text,extra)=>html`<div className="min-h-screen grid place-items-center px-4"><div className="glass glow rounded-3xl p-7 sm:p-9 w-full max-w-[420px]">
+ const card=(icon,title,text,extra)=>html`<div className="min-h-screen grid place-items-center px-4"><div className="panel glow card3d rounded-3xl p-7 sm:p-9 w-full max-w-[420px]">
   <span className="grid place-items-center w-14 h-14 rounded-2xl glass glow text-sky-300 mb-5"><${Ic} n=${icon} s=${30}/></span>
   <h1 className="text-[30px] font-bold tracking-tight text-white leading-tight">${title}</h1>
   ${text?html`<p className="mt-2 text-[15px] text-[#8A9AB5]">${text}</p>`:null}${extra||null}</div></div>`;
@@ -765,39 +1077,63 @@ function Gate(){
  </form>`);
 }
 function Root(){const [,force]=useReducer(x=>x+1,0);useEffect(()=>{st.listeners.add(force);return()=>st.listeners.delete(force)},[]);return st.auth==='in'?h(App):h(Gate)}
+function LiveBadge(){
+ const live=st.rt==='live';
+ return html`<span className=${'inline-flex items-center gap-2 rounded-full px-3 py-1.5 ring-1 text-[13px] font-medium '+(live?'ring-emerald-400/40 bg-emerald-400/10 text-emerald-100':'ring-amber-400/40 bg-amber-400/10 text-amber-100')} title=${live?'Связь с базой живая: правки других видны сразу':'Живой связи нет: данные обновятся при возврате во вкладку'}>
+  ${live?html`<span className="live-dot" aria-hidden="true"></span>`:html`<span className="w-2 h-2 rounded-full bg-amber-300" aria-hidden="true"></span>`}<span>${live?'Live':'Нет связи'}</span><span className="text-[12px] opacity-80">· обновлено ${ago(st.sync)}</span></span>`;
+}
+const TABS=[['hl','Headset','Линия'],['ws','Table2','График'],['tm','Users','Команда']];
+function BottomNav({tab,setTab}){
+ return html`<${Portal}><nav role="tablist" aria-label="Разделы" className="md:hidden fixed inset-x-0 bottom-0 z-40 panel border-x-0 border-b-0 rounded-t-2xl pb-safe pt-1.5 px-2">
+  <div className="grid grid-cols-3 gap-1">${TABS.map(([k,ic,t])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>{if(tab!==k)setTab(k);scrollTo({top:0,behavior:RM?'auto':'smooth'})}}
+   className=${'flex flex-col items-center justify-center gap-1 min-h-[60px] rounded-xl text-[12.5px] font-semibold transition-colors '+(tab===k?'text-white':'text-[#9fb0cc] active:bg-sky-400/10')}>
+   <span className=${'grid place-items-center w-14 h-8 rounded-full transition-all duration-200 '+(tab===k?'bg-[#00A3FF] glow':'')}><${Ic} n=${ic} s=${20}/></span>${t}</button>`)}</div>
+ </nav></${Portal}>`;
+}
 function App(){
  const [,force]=useReducer(x=>x+1,0);
  useEffect(()=>{st.listeners.add(force);return()=>st.listeners.delete(force)},[]);
  const [tab,setTab]=useState('hl');
  const [sel,setSel]=useState(S.month===TODAY_M?TODAY_D:1);
- const [lastM,setLastM]=useState(S.month);
+ const [lastM,setLastM]=useState(S.month);const [lastT,setLastT]=useState(TODAY_M+'-'+TODAY_D);
  if(lastM!==S.month){setLastM(S.month);setSel(S.month===TODAY_M?TODAY_D:1)}
+ const tk=TODAY_M+'-'+TODAY_D;if(lastT!==tk){setLastT(tk);if(S.month===TODAY_M)setSel(TODAY_D)}
+ // Ctrl+Z / Cmd+Z — отменить последнее действие
+ useEffect(()=>{const k=e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyZ')return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!st.canEdit)return;e.preventDefault();if(st.undo&&st.undo.m===S.month)doUndo();else toast('Отменять нечего')};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  const d=Math.min(sel,nDays(S.month));
  const cd=S.month===TODAY_M?TODAY_D:d;const r=S.line[cd]||blank();
- const hr=new Date().getHours();const cur=S.month===TODAY_M&&H.includes(hr)?nm(r.b[H.indexOf(hr)]):'';
- const nt=nightOf(cd);
- const mode=st.canEdit?(st.live?['Редактирование','ShieldCheck','text-emerald-300 ring-emerald-400/40 bg-emerald-400/10']:['Черновик: правки не сохраняются','ShieldCheck','text-amber-200 ring-amber-400/40 bg-amber-400/10']):['Только просмотр','Eye','text-sky-200 ring-sky-400/30 bg-sky-400/10'];
- const Tab=({k,icon,children})=>html`<button role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)} className=${'inline-flex items-center gap-2 min-h-[44px] px-3 sm:px-4 rounded-xl text-[15px] font-semibold transition-all duration-200 '+(tab===k?'bg-[#00A3FF] text-white glow':'text-[#8A9AB5] hover:text-white')}><${Ic} n=${icon} s=${17}/>${children}</button>`;
- return html`<div className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
-  <header className="pt-8 sm:pt-12">
+ const hr=new Date().getHours();const hi=S.month===TODAY_M?H.indexOf(hr):-1;const curId=hi>=0?r.b[hi]:'';const cur=nm(curId);
+ const nights=nightsOf(cd);
+ const any=Object.keys(S.sh).length>0;
+ const cnt=c=>roster().filter(p=>code(p.id,cd)===c).length;
+ const mode=st.canEdit?(st.live?['Редактирование','ShieldCheck','text-emerald-200 ring-emerald-400/40 bg-emerald-400/10']:['Черновик: правки не сохраняются','ShieldCheck','text-amber-100 ring-amber-400/40 bg-amber-400/10']):['Только просмотр','Eye','text-sky-100 ring-sky-400/30 bg-sky-400/10'];
+ const Tab=({k,icon,children})=>html`<button role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)} className=${'inline-flex items-center gap-2 min-h-[44px] px-3 sm:px-4 rounded-xl text-[15px] font-semibold transition-all duration-200 '+(tab===k?'bg-[#00A3FF] text-white glow':'text-[#9fb0cc] hover:text-white')}><${Ic} n=${icon} s=${17}/>${children}</button>`;
+ const nx=hi>=0&&hi<13?r.b[hi+1]:'';
+ const backNow=curId?html`<div><b className="text-white">${short(cur)}</b> сегодня: <span className="mono">${hRange(hoursOf(curId,cd))||'—'}</span></div>${nx?html`<div className="text-[#9fb0cc]">Дальше: ${short(nm(nx))} с <span className="mono">${pad(H[hi+1])}:00</span></div>`:null}`
+  :html`<div>Линия работает с 8:00 до 22:00.</div>${r.b[0]?html`<div className="text-[#9fb0cc]">Первым утром: ${short(nm(r.b[0]))}</div>`:null}`;
+ const backPm=r.pm?html`<div><b className="text-white">${short(nm(r.pm))}</b>: <span className="mono">${hRange(hoursOf(r.pm,cd))||'—'}</span>, закрывает 21:00–22:00</div><div className="text-[#9fb0cc]">За смену 8–15: ${r.am?short(nm(r.am)):'—'}</div>`:html`<div>Ответственный ещё не назначен.</div>`;
+ const backDay=html`<div>На смене: <span className="mono">У ${cnt('У')} · В ${cnt('В')} · ПД ${cnt('ПД')} · Н ${cnt('Н')}</span></div><div className="text-[#9fb0cc]">Нарушений на линии: <span className="mono text-white">${any?issues(cd).length:0}</span></div>`;
+ const backNight=nights.length?html`<ul className="grid gap-0.5">${nights.map(p=>html`<li key=${p.id}>${p.n} <span className="text-[#9fb0cc]">· ${teamOf(p)?.lead||''}</span></li>`)}</ul>`:html`<div>Ночью никто не стоит.</div>`;
+ return html`<div className="max-w-[1280px] mx-auto px-3.5 sm:px-6 pb-[calc(110px+var(--safe-b))] md:pb-16">
+  <header className="pt-6 sm:pt-12">
    <div className="flex flex-wrap items-end justify-between gap-4">
-    <div className="flex items-center gap-4">
-     <span className="grid place-items-center w-14 h-14 rounded-2xl glass glow text-sky-300"><${Ic} n="Hexagon" s=${30}/></span>
-     <div><h1 className="text-[34px] sm:text-[46px] font-bold tracking-tight leading-none text-white">График ОП АП</h1>
-      <p className="mt-2 text-[15px] text-[#8A9AB5]">Смены, горячая линия и состав команд</p></div>
+    <div className="flex items-center gap-3.5 sm:gap-4">
+     <span className="grid place-items-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl glass glow text-sky-300"><${Ic} n="Hexagon" s=${28}/></span>
+     <div><h1 className="text-[30px] sm:text-[46px] font-bold tracking-tight leading-none text-white">График ОП АП</h1>
+      <p className="mt-2 text-[14px] sm:text-[15px] text-[#9fb0cc]">Смены, горячая линия и состав команд</p></div>
     </div>
-    <div className="flex items-center gap-2"><span className=${'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ring-1 text-[13px] font-medium '+mode[2]}><${Ic} n=${mode[1]} s=${15}/>${mode[0]}</span>
-    <button onClick=${signOut} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full text-[13px] text-[#8A9AB5] hover:text-white ring-1 ring-sky-400/20 hover:ring-sky-400/50 transition-colors"><${Ic} n="LogOut" s=${15}/>Выйти</button></div>
+    <div className="flex flex-wrap items-center gap-2"><${LiveBadge}/><span className=${'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ring-1 text-[13px] font-medium '+mode[2]}><${Ic} n=${mode[1]} s=${15}/>${mode[0]}</span>
+    <button onClick=${signOut} className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full text-[13px] text-[#9fb0cc] hover:text-white ring-1 ring-sky-400/20 hover:ring-sky-400/50 transition-colors"><${Ic} n="LogOut" s=${15}/>Выйти</button></div>
    </div>
-   ${st.note?html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-[14px] text-amber-100"><${Ic} n="TriangleAlert" s=${17}/>${st.note}</div>`:null}
-   ${S.month===TODAY_M?html`<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
-    <${Stat} icon="CalendarDays" label="Сегодня" value=${dLabel(cd)}/>
-    <${Stat} icon="Radio" label="На линии сейчас" value=${cur} accent="bg-emerald-400/15 text-emerald-300 ring-emerald-400/30"/>
-    <${Stat} icon="UserCheck" label="Ответственный за день" value=${nm(r.pm)}/>
-    <${Stat} icon="Moon" label="Ночь 22:00–08:00" value=${nt&&nt.n} accent="bg-indigo-400/15 text-indigo-200 ring-indigo-400/30"/>
+   ${st.note?html`<div className="mt-5 flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-[14px] text-amber-50"><${Ic} n="TriangleAlert" s=${17}/>${st.note}</div>`:null}
+   ${S.month===TODAY_M?html`<div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-6">
+    <${Stat} icon="CalendarDays" label="Сегодня" value=${dLabel(cd)} back=${backDay} backTitle="Сегодня в ОП"/>
+    <${Stat} icon="Radio" label="На линии сейчас" value=${cur} vshort=${cur&&short(cur)} accent="bg-emerald-400/15 text-emerald-300 ring-emerald-400/30" back=${backNow} backTitle="Дежурный сегодня"/>
+    <${Stat} icon="UserCheck" label="Ответственный за день" value=${nm(r.pm)} vshort=${r.pm&&short(nm(r.pm))} back=${backPm} backTitle="Ответственный"/>
+    <${Stat} icon="Moon" label="Ночь 22:00–08:00" value=${nights.map(p=>short(p.n)).join(', ')} accent="bg-indigo-400/15 text-indigo-200 ring-indigo-400/30" back=${backNight} backTitle=${'Ночь: '+nights.length+' чел.'}/>
    </div>`:null}
    <div className="flex flex-wrap items-center gap-3 mt-6">
-    <nav role="tablist" className="glass inline-flex gap-1 p-1 rounded-2xl">
+    <nav role="tablist" className="glass hidden md:inline-flex gap-1 p-1 rounded-2xl">
      <${Tab} k="hl" icon="Headset">Линия</${Tab}>
      <${Tab} k="ws" icon="Table2">График</${Tab}>
      <${Tab} k="tm" icon="Users">Команда</${Tab}>
@@ -805,10 +1141,12 @@ function App(){
     ${tab!=='tm'?html`<${MonthPicker}/>`:null}
    </div>
   </header>
-  <main>
+  <main key=${tab} className="anim-tab">
    ${tab==='hl'?html`<div className="mt-5"><${Days} sel=${d} setSel=${setSel}/></div><${Hotline} sel=${d}/>`:tab==='ws'?html`<${Work}/>`:html`<${Team}/>`}
   </main>
-  ${st.toast?html`<${Portal}><div role="status" className="fixed left-1/2 -translate-x-1/2 bottom-6 z-50 glass glow rounded-xl px-5 py-3 text-[14px] text-white max-w-[90vw]">${st.toast}</div></${Portal}>`:null}
+  <${BottomNav} tab=${tab} setTab=${setTab}/>
+  ${st.card?html`<${PersonCard} key=${st.card}/>`:null}
+  ${st.toast?html`<${Portal}><div role="status" className="fixed left-1/2 -translate-x-1/2 top-[calc(14px+env(safe-area-inset-top,0px))] z-[70] panel glow rounded-xl px-5 py-3 text-[14px] text-white w-max max-w-[92vw] fade">${st.toast}</div></${Portal}>`:null}
  </div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Root));
