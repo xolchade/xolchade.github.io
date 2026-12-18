@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-v="mix">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oswald:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
 <style>
 :root{color-scheme:dark;--bg:#060913;--glass:rgba(15,23,42,.65);--panel:rgba(10,17,32,.88);--edge:rgba(56,189,248,.2);--cy:#00A3FF;--sky:#38BDF8;--ink:#E6EDF7;--mute:#8A9AB5;--amb:#F5B544;--em:#34D399;--bad:#FB7185;--safe-b:env(safe-area-inset-bottom,0px)}
@@ -61,26 +61,16 @@ select{color-scheme:dark}
 <body>
 
 <style>
-#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1000px;background:radial-gradient(120% 80% at 50% 0%,#0b1430 0%,#060913 55%,#04060d 100%)}
-#bg .neb{position:absolute;inset:-25%;translate:calc(var(--mx,0)*-14px) calc(var(--my,0)*-10px);transition:translate .8s cubic-bezier(.2,.7,.2,1)}
-#bg .neb i{position:absolute;border-radius:50%;filter:blur(40px);animation:nebula 46s ease-in-out infinite alternate}
-#bg .neb i:nth-child(1){left:8%;top:10%;width:46%;height:40%;background:radial-gradient(closest-side,rgba(67,56,202,.42),rgba(49,46,129,.18) 55%,transparent)}
-#bg .neb i:nth-child(2){left:52%;top:4%;width:40%;height:34%;background:radial-gradient(closest-side,rgba(0,163,255,.30),rgba(0,163,255,.08) 60%,transparent);animation-duration:58s;animation-delay:-20s}
-#bg .neb i:nth-child(3){left:30%;top:48%;width:54%;height:36%;background:radial-gradient(closest-side,rgba(56,189,248,.14),transparent);animation-duration:64s;animation-delay:-8s}
-#bg .neb i:nth-child(4){left:-6%;top:58%;width:42%;height:40%;background:radial-gradient(closest-side,rgba(30,27,75,.55),transparent);animation-duration:72s}
-@keyframes nebula{from{transform:translate(0,0) scale(1) rotate(0deg)}to{transform:translate(4%,-3%) scale(1.12) rotate(8deg)}}
-#stars{position:absolute;inset:0;width:100%;height:100%}
-#bg .orb{position:absolute;left:50%;top:64%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(74deg + var(--my,0)*-5deg)) rotateY(calc(var(--mx,0)*7deg));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-#bg .ring{position:absolute;left:0;top:0;border-radius:50%;border:1px solid rgba(56,189,248,.16);transform:translate(-50%,-50%);animation:spin 90s linear infinite}
-#bg .ring::after{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 12px 2px rgba(56,189,248,.8)}
-#bg .ring:nth-child(1){width:58vmax;height:58vmax;border-color:rgba(56,189,248,.22)}
-#bg .ring:nth-child(2){width:92vmax;height:92vmax;animation-duration:140s;animation-direction:reverse;border-style:dashed;border-color:rgba(56,189,248,.12)}
-#bg .ring:nth-child(3){width:132vmax;height:132vmax;animation-duration:220s;border-color:rgba(99,102,241,.14)}
-#bg .ring:nth-child(3)::after{background:#c7d2fe;box-shadow:0 0 12px 2px rgba(129,140,248,.7)}
-#bg .core{position:absolute;left:0;top:0;width:30vmax;height:30vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,163,255,.22),rgba(0,163,255,.06) 60%,transparent)}
-@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-#bg .plane{position:absolute;left:-50%;right:-50%;top:52%;height:120%;transform-origin:50% 0;transform:rotateX(76deg) rotateZ(calc(var(--mx,0)*3deg));background-image:linear-gradient(rgba(56,189,248,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.13) 1px,transparent 1px);background-size:72px 72px;animation:drift 22s linear infinite;mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 50%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 50%,transparent);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-@keyframes drift{to{background-position:0 72px,0 0}}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#05060b}
+#bg .photo{position:absolute;inset:-3%;transform:translate(calc(var(--mx,0)*-10px),calc(var(--my,0)*-8px)) scale(1.04);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#bg .photo i{position:absolute;inset:0;background:url(bg.jpg) 58% 45%/cover no-repeat;animation:breathe 60s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (max-aspect-ratio:4/5){#bg .photo i{background-image:url(bg-m.jpg);background-position:50% 40%}}
+/* затемнение: текст и таблицы читаются поверх фото */
+#bg .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.72) 0%,rgba(4,6,12,.38) 32%,rgba(4,6,12,.30) 60%,rgba(4,6,12,.78) 100%),radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(3,4,9,.55) 100%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;opacity:.7}
+.chip-drop{outline:2px dashed rgba(56,189,248,.7);outline-offset:3px;background:rgba(0,163,255,.08)}
+@media (prefers-reduced-motion:reduce){#bg .photo i{animation:none}#bg .photo{transition:none}}
 #root{position:relative;z-index:1}
 .org ul{display:flex;justify-content:center;position:relative;padding:28px 0 0;margin:0}
 .org>ul{padding-top:0;width:max-content;min-width:100%}
@@ -102,14 +92,36 @@ select{color-scheme:dark}
 .org-stack>*+*::before{content:'';position:absolute;left:50%;top:-11px;height:10px;border-left:1px solid rgba(56,189,248,.35)}
 
 
+
+/* оформление: матовое стекло, коралловые кнопки, узкие заголовки (data-v=mix) */
+html[data-v=mix]{--co1:#FF6B5A;--co2:#E5344C}
+html[data-v=mix] body{font-family:Manrope,Inter,sans-serif}
+html[data-v=mix] h1,html[data-v=mix] h2{font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+html[data-v=mix] .panel{border-radius:26px!important;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(12,13,24,.66);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 70px -30px rgba(0,0,0,.75)}
+html[data-v=mix] .glass{border-radius:999px!important;background:rgba(12,13,24,.6);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+html[data-v=mix] .solid{border-radius:18px!important;background:rgba(6,7,15,.62);border:1px solid rgba(255,255,255,.1)}
+html[data-v=mix] .glow{box-shadow:0 10px 26px -10px rgba(229,52,76,.7)}
+html[data-v=mix] .bg-\[\#00A3FF\],html[data-v=mix] .bg-\[\#00A3FF\]\/85{background:linear-gradient(90deg,var(--co1),var(--co2))!important;color:#fff!important}
+html[data-v=mix] button.bg-\[\#00A3FF\],html[data-v=mix] button.bg-\[\#00A3FF\]\/85{border-radius:999px!important;font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:500;font-size:14.5px}
+html[data-v=mix] [role=tab]{border-radius:999px!important;font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+html[data-v=mix] .rounded-xl{border-radius:16px}
+html[data-v=mix] .bg-\[\#0a1120\]{background:rgba(10,12,24,.6)!important;backdrop-filter:blur(18px)}
+html[data-v=mix] table th{background:rgba(22,24,40,.96)!important;font-family:Oswald,Inter,sans-serif;font-weight:500;letter-spacing:.04em}
+html[data-v=mix] table th.bg-\[\#00A3FF\]{background:linear-gradient(180deg,var(--co1),var(--co2))!important}
+html[data-v=mix] .text-sky-300,html[data-v=mix] .text-sky-200{color:#FF9A8C}
+html[data-v=mix] .text-sky-100,html[data-v=mix] .text-sky-200\/90{color:#FFD9D2}
+html[data-v=mix] .text-\[\#9fb0cc\],html[data-v=mix] .text-\[\#8A9AB5\]{color:#B9B6C4}
+html[data-v=mix] .bg-\[\#00A3FF\]\/20,html[data-v=mix] .bg-\[\#00A3FF\]\/15,html[data-v=mix] .bg-\[\#00A3FF\]\/25{background:rgba(255,107,90,.16)!important}
+html[data-v=mix] .from-\[\#00A3FF\]{background-image:linear-gradient(90deg,#FF6B5A,#E5344C)!important;box-shadow:0 0 10px rgba(229,52,76,.5)!important}
+html[data-v=mix] .ring-sky-400\/25,html[data-v=mix] .ring-sky-400\/20,html[data-v=mix] .ring-sky-400\/40,html[data-v=mix] .ring-sky-400\/35,html[data-v=mix] .ring-sky-400\/30,html[data-v=mix] .ring-sky-300\/35{--tw-ring-color:rgba(255,255,255,.16)}
+html[data-v=mix] .border-sky-400\/25,html[data-v=mix] .border-sky-400\/20,html[data-v=mix] .border-sky-400\/40{border-color:rgba(255,255,255,.2)}
 .boot{max-width:1280px;margin:0 auto;padding:40px 20px;color:var(--mute)}
 .boot h1{color:var(--ink);font-size:40px;margin:0 0 6px;letter-spacing:-.02em}
 </style>
 <div id="bg" aria-hidden="true">
- <div class="neb"><i></i><i></i><i></i><i></i></div>
+ <div class="photo"><i></i></div>
  <canvas id="stars"></canvas>
- <div class="plane"></div>
- <div class="orb"><div class="core"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+ <div class="shade"></div>
 </div>
 
 <div id="root"><div class="boot"><h1>График ОП АП</h1>Смены и горячая линия. Загружаю…</div></div>
@@ -219,7 +231,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 
 // Подбор дежурных на день. keep=true — оставить всё, что не нарушает правил.
 function solve(d,keep){
- const old=JSON.stringify(line(d));const r=keep?JSON.parse(old):blank();
+ const old=JSON.stringify(line(d));const r=keep?JSON.parse(old):blank();if(!keep&&line(d).cv)r.cv=JSON.parse(JSON.stringify(line(d).cv));
  const {t,rc}=totals(d);const ppl=S.people.filter(onLine);
  const by=(a,b)=>{for(let i=0;i<a.k.length;i++)if(a.k[i]!==b.k[i])return a.k[i]-b.k[i];return 0};
  const pick=(list,f)=>list.map(p=>({p,k:[f(p),t[p.id],hash(p.id+d)]})).sort(by)[0]?.p.id||'';
@@ -250,7 +262,7 @@ function solve(d,keep){
 
 // ================= хранение =================
 const guard=async f=>{if(!st.db||!st.live)return;try{await f()}catch(e){toast('Не сохранилось: нет прав на изменение или нет связи')}};
-const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm}))};
+const saveLine=d=>{const r=S.line[d],m=S.month;return guard(()=>st.db.doc(`line/${m}-${pad(d)}`).set({mon:m,d,b:r.b,am:r.am,pm:r.pm,...(r.cv?{cv:r.cv}:{})}))};
 const saveShift=pid=>{const m=S.month,s={...(S.sh[pid]||{})};return guard(()=>st.db.doc(`sh/${m}_${pid}`).set({m,p:pid,s}))};
 const savePerson=p=>guard(()=>st.db.doc('people/'+p.id).set({o:p.o,n:p.n,g:p.g,team:p.team,mgr:p.mgr||'',ws:p.ws!==false,hl:p.hl!==false,no8:!!p.no8}));
 const saveTeam=t=>guard(()=>st.db.doc('teams/'+t.id).set({o:t.o,name:t.name,lead:t.lead||'',role:t.role||'ВС',touch:t.touch||'1к',parent:t.parent||''}));
@@ -273,7 +285,7 @@ function subscribeMonth(){
  if(!st.db){demo();emit();return}
  const m=S.month;S.sh={};S.line={};emit();
  unsub.push(st.db.collection('sh').where('m','==',m).onSnapshot(q=>{if(m!==S.month)return;const o={};q.docs.forEach(x=>{const v=x.data();o[v.p]={...v.s}});S.sh=o;emit()},()=>toast('Не удалось прочитать смены')));
- unsub.push(st.db.collection('line').where('mon','==',m).onSnapshot(q=>{if(m!==S.month)return;const o={};q.docs.forEach(x=>{const v=x.data();o[v.d]={b:[...v.b],am:v.am,pm:v.pm}});S.line=o;emit()},()=>toast('Не удалось прочитать линию')));
+ unsub.push(st.db.collection('line').where('mon','==',m).onSnapshot(q=>{if(m!==S.month)return;const o={};q.docs.forEach(x=>{const v=x.data();o[v.d]={b:[...v.b],am:v.am,pm:v.pm,...(v.cv?{cv:v.cv}:{})}});S.line=o;emit()},()=>toast('Не удалось прочитать линию')));
 }
 // ---- Supabase: вход, роли, данные ----
 const CFG=window.GRAFIK||{};
@@ -335,7 +347,7 @@ if(!RM&&matchMedia('(pointer:fine)').matches){let raf=0;addEventListener('mousem
  let W=0,Hh=0,list=[],shot=null,sat=null,nextShot=0,nextSat=0,last=0,raf=0,on=true;
  const TINT=['#ffffff','#ffffff','#ffffff','#bae6fd','#c7d2fe','#e0f2fe'];
  function size(){const dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
-  const n=Math.max(60,Math.min(340,Math.round(W*Hh/4600)));
+  const n=Math.max(25,Math.min(110,Math.round(W*Hh/14000)));
   list=Array.from({length:n},()=>{const z=Math.random()**1.6;return{x:Math.random()*W,y:Math.random()*Hh,z,r:.4+z*1.5,a:.28+z*.62,ph:Math.random()*6.283,sp:.35+Math.random()*1.4,c:TINT[(Math.random()*TINT.length)|0]}});
   if(RM)draw(0)}
  function draw(t){
@@ -453,14 +465,14 @@ function MonthPicker(){
 }
 
 // ---- горячая линия ----
-function Days({sel,setSel}){
+function Days({sel,setSel,mark,markT}){
  const ref=useRef();
  useEffect(()=>{const box=ref.current,el=box&&box.querySelector('[aria-pressed=true]');if(!el)return;box.scrollTo({left:el.offsetLeft-(box.clientWidth-el.offsetWidth)/2,behavior:RM?'auto':'smooth'})},[sel,S.month]);
  const any=Object.keys(S.sh).length>0;
  return html`<div ref=${ref} className="relative flex gap-2 overflow-x-auto pt-1 pb-2 px-1 -mx-1 snap-x">${days().map(d=>{
-  const past=isPast(d),bad=past||!any?0:issues(d).length,on=d===sel,we=['Сб','Вс'].includes(wdOf(d));
+  const past=isPast(d),bad=mark?(past?0:mark(d)):(past||!any?0:issues(d).length),on=d===sel,we=['Сб','Вс'].includes(wdOf(d));
   const fh=st.focus?hoursOf(st.focus,d).length:0;const dim=st.lf.bad&&!bad&&!on;
-  return html`<button key=${d} onClick=${()=>setSel(d)} aria-pressed=${on} aria-label=${dLabel(d)+(bad?`, нарушений: ${bad}`:'')} title=${bad?bad+' нарушений':''}
+  return html`<button key=${d} onClick=${()=>setSel(d)} aria-pressed=${on} aria-label=${dLabel(d)+(bad?`, ${markT||'нарушений'}: ${bad}`:'')} title=${bad?bad+' '+(markT||'нарушений'):''}
    className=${'relative snap-center shrink-0 w-[58px] min-h-[58px] rounded-xl border text-center transition-all duration-200 '+(on?'bg-[#00A3FF] border-[#38BDF8] text-white glow':'solid hover:border-sky-400/60 hover:-translate-y-0.5')+(past&&!on?' opacity-50':'')+(dim?' opacity-30':'')+(isToday(d)&&!on?' ring-1 ring-sky-300/80':'')}>
    <span className="mono block text-[17px] font-semibold leading-tight">${d}</span>
    <span className=${'block text-[12px] '+(on?'text-sky-100':we?'text-amber-300/90':'text-[#8A9AB5]')}>${wdOf(d)}</span>
@@ -1082,10 +1094,118 @@ function LiveBadge(){
  return html`<span className=${'inline-flex items-center gap-2 rounded-full px-3 py-1.5 ring-1 text-[13px] font-medium '+(live?'ring-emerald-400/40 bg-emerald-400/10 text-emerald-100':'ring-amber-400/40 bg-amber-400/10 text-amber-100')} title=${live?'Связь с базой живая: правки других видны сразу':'Живой связи нет: данные обновятся при возврате во вкладку'}>
   ${live?html`<span className="live-dot" aria-hidden="true"></span>`:html`<span className="w-2 h-2 rounded-full bg-amber-300" aria-hidden="true"></span>`}<span>${live?'Live':'Нет связи'}</span><span className="text-[12px] opacity-80">· обновлено ${ago(st.sync)}</span></span>`;
 }
-const TABS=[['hl','Headset','Линия'],['ws','Table2','График'],['tm','Users','Команда']];
+
+// ================= первое касание: кто чьи лиды берёт =================
+// line/<день>.cv = {am:{берущий:[чьи лиды]}, pm:{...}} — необязательное поле
+const FC={
+ am:{t:'Утро',sub:'смена 8:00–17:00',hint:'берут лиды тех, кого нет утром',ic:'Sunrise',take:['У','ПД'],dot:'bg-sky-300',tile:'bg-sky-400/15 text-sky-200 ring-sky-300/35'},
+ pm:{t:'Вечер',sub:'смена 13:00–22:00',hint:'берут лиды тех, кого нет вечером',ic:'Sunset',take:['В','ПД'],dot:'bg-indigo-300',tile:'bg-indigo-400/20 text-indigo-100 ring-indigo-300/40'}};
+const AWAY={'У':'утро','В':'вечер','Н':'ночь','Отсып':'отсып','-':'выходной','Адм':'адм','Отс':'отпуск'};
+const is1=p=>teamOf(p)?.touch==='1к';
+const fcPeople=d=>roster().filter(p=>is1(p)&&code(p.id,d)&&code(p.id,d)!=='Р');
+const fcTakers=(d,k)=>fcPeople(d).filter(p=>FC[k].take.includes(code(p.id,d)));
+const fcAway=(d,k)=>fcPeople(d).filter(p=>!FC[k].take.includes(code(p.id,d)));
+const cvOf=(d,k)=>{const r=S.line[d];return(r&&r.cv&&r.cv[k])||{}};
+// кто берёт лиды pid; если берущий выпал из смены — считаем, что никто
+function fcMap(d,k){const ids=new Set(fcTakers(d,k).map(p=>p.id)),c=cvOf(d,k),o={};
+ Object.keys(c).forEach(t=>{if(ids.has(t))(c[t]||[]).forEach(x=>{if(!o[x])o[x]=t})});return o}
+const fcFree=(d,k)=>{const m=fcMap(d,k);return fcAway(d,k).filter(p=>!m[p.id])};
+const fcFreeDay=d=>fcFree(d,'am').length+fcFree(d,'pm').length;
+function fcWrite(d,k,m){const r=line(d);const cv={...(r.cv||{})};const o={};
+ Object.entries(m).forEach(([pid,t])=>{if(t)(o[t]||(o[t]=[])).push(pid)});cv[k]=o;r.cv=cv;S.line[d]=r;saveLine(d)}
+function fcSet(d,k,pid,to){const m=fcMap(d,k);if((m[pid]||'')===(to||''))return;snapUndo('первое касание '+d+'.'+pad(ym(S.month)[1]));
+ if(to)m[pid]=to;else delete m[pid];fcWrite(d,k,m);flash(`C:${d}:${k}:${pid}`);emit()}
+// «Распределить»: свободных поровну, при равенстве — своему модулю; уже расставленных не трогаем
+function fcAuto(d,k){const tk=fcTakers(d,k);if(!tk.length)return 0;const m=fcMap(d,k),cnt={};tk.forEach(p=>cnt[p.id]=0);Object.values(m).forEach(t=>cnt[t]++);
+ const free=fcFree(d,k);free.forEach(p=>{const b=[...tk].sort((a,c)=>cnt[a.id]-cnt[c.id]||(a.team===p.team?0:1)-(c.team===p.team?0:1)||hash(a.id+p.id+d)-hash(c.id+p.id+d))[0];m[p.id]=b.id;cnt[b.id]++});
+ if(free.length)fcWrite(d,k,m);return free.length}
+const ini=n=>String(n||'').split(' ').slice(0,2).map(x=>x[0]||'').join('');
+
+function Person({p,d,size=36}){const c=code(p.id,d);
+ return html`<span className=${'shrink-0 grid place-items-center rounded-full font-semibold text-white ring-1 '+(CODE[c]?CODE[c][1]:'bg-slate-500/30 ring-slate-400/30')} style=${{width:size,height:size,fontSize:size*.36}}>${ini(p.n)}</span>`}
+
+function Chip({p,d,k,ed,onPick,warn}){const c=code(p.id,d);const fl=isFl(`C:${d}:${k}:${p.id}`);
+ return html`<button type="button" draggable=${ed} disabled=${!ed} onClick=${()=>ed&&onPick(p)}
+  onDragStart=${e=>{e.dataTransfer.setData('text/plain',k+'|'+p.id);e.dataTransfer.effectAllowed='move'}}
+  title=${ed?'Нажмите, чтобы отдать другому, или перетащите':p.n}
+  className=${'group inline-flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full text-[13px] font-medium ring-1 transition-all duration-200 '+(warn?'bg-amber-400/15 text-amber-50 ring-amber-300/50':'bg-white/[.06] text-white ring-white/15')+(ed?' cursor-grab active:cursor-grabbing hover:ring-sky-300/70 hover:-translate-y-px':' cursor-default')+(fl?' anim-pop':'')}>
+  <${Person} p=${p} d=${d} size=${24}/><span className="truncate max-w-[150px]">${short(p.n)}</span><span className="text-[11px] text-white/55">${AWAY[c]||c}</span></button>`}
+
+function CoverPart({d,k,ed,onPick,onAdd}){
+ const f=FC[k],tk=fcTakers(d,k),aw=fcAway(d,k),m=fcMap(d,k),free=aw.filter(p=>!m[p.id]);
+ const [over,setOver]=useState('');
+ const drop=t=>e=>{e.preventDefault();setOver('');const[kk,pid]=(e.dataTransfer.getData('text/plain')||'').split('|');if(kk===k&&pid)fcSet(d,k,pid,t)};
+ const dz=t=>ed?{onDragOver:e=>{e.preventDefault();if(over!==t)setOver(t)},onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))setOver('')},onDrop:drop(t)}:{};
+ const sorted=[...tk].sort((a,b)=>byO(teamOf(a)||{},teamOf(b)||{})||byO(a,b));
+ return html`<section className="panel rounded-2xl p-4 sm:p-5">
+  <header className="flex items-start gap-3">
+   <span className=${'grid place-items-center w-11 h-11 rounded-xl ring-1 '+f.tile}><${Ic} n=${f.ic} s=${22}/></span>
+   <div className="min-w-0 flex-1"><h2 className="text-[22px] font-semibold text-white leading-tight">${f.t} <span className="text-[14px] font-normal text-[#9fb0cc] mono">${f.sub.replace('смена ','')}</span></h2>
+    <p className="text-[13.5px] text-[#9fb0cc]">${tk.length?`${tk.length} на смене ${f.hint}`:'Никого нет на смене'}</p></div>
+   ${ed&&free.length&&tk.length?html`<button onClick=${()=>{snapUndo('распределение '+d);const n=fcAuto(d,k);toast(`${f.t}: распределено ${n}`);emit()}} className="shrink-0 hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-[13.5px] font-semibold text-white bg-[#00A3FF]/85 hover:bg-[#00A3FF] glow transition-colors"><${Ic} n="Sparkles" s=${15}/>Распределить</button>`:null}
+  </header>
+  <div ...${dz('')} className=${'mt-4 rounded-xl p-3 transition-colors '+(free.length?'bg-amber-400/[.07] ring-1 ring-amber-300/30':'bg-emerald-400/[.06] ring-1 ring-emerald-300/25')+(over===''&&ed?'':'')}>
+   ${free.length?html`<div className="flex items-center gap-2 text-[13px] font-semibold text-amber-100 mb-2"><span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#FCD34D]"></span>Никто не берёт: ${free.length}</div>
+    <div className="flex flex-wrap gap-1.5">${free.map(p=>html`<${Chip} key=${p.id} p=${p} d=${d} k=${k} ed=${ed} onPick=${onPick} warn=${true}/>`)}</div>`
+   :html`<div className="flex items-center gap-2 text-[13.5px] text-emerald-100"><${Ic} n="CircleCheck" s=${17}/>${aw.length?'Все лиды разобраны':'Сегодня все на месте, отдавать некого'}</div>`}
+  </div>
+  <ul className="mt-3 grid gap-2">${sorted.map(t=>{const mine=aw.filter(p=>m[p.id]===t.id);const c=code(t.id,d);
+   return html`<li key=${t.id} ...${dz(t.id)} className=${'solid rounded-xl p-3 transition-all duration-200 '+(over===t.id?'chip-drop':'')}>
+    <div className="flex items-center gap-3"><${Person} p=${t} d=${d}/>
+     <div className="min-w-0 flex-1"><div className="text-[15px] font-semibold text-white truncate">${t.n}</div>
+      <div className="text-[12.5px] text-[#8A9AB5] truncate"><span className=${'inline-block mono rounded px-1 mr-1.5 ring-1 text-[11px] '+(CODE[c]?CODE[c][1]:'')}>${c}</span>${teamOf(t)?.lead||''}</div></div>
+     <span className=${'mono shrink-0 grid place-items-center min-w-[30px] h-[26px] px-1.5 rounded-lg text-[13px] font-semibold '+(mine.length?'bg-[#00A3FF]/20 text-sky-100 ring-1 ring-sky-400/40':'text-[#6b7a94]')} title="Чьи лиды берёт">${mine.length}</span></div>
+    ${mine.length||ed?html`<div className="flex flex-wrap gap-1.5 mt-2.5 pl-[48px]">${mine.map(p=>html`<${Chip} key=${p.id} p=${p} d=${d} k=${k} ed=${ed} onPick=${onPick}/>`)}
+     ${ed&&aw.length?html`<button onClick=${()=>onAdd(t)} className="inline-flex items-center gap-1 h-8 px-3 rounded-full text-[13px] text-sky-200/90 border border-dashed border-sky-400/40 hover:bg-sky-400/10 hover:text-white transition-colors"><${Ic} n="Plus" s=${14}/>Добавить</button>`:null}</div>`:null}
+   </li>`})}</ul>
+ </section>`;
+}
+
+function Cover({sel}){
+ const d=sel,ed=st.canEdit,mob=useMobile();
+ const [part,setPart]=useState(new Date().getHours()>=15?'pm':'am');
+ const [dlg,setDlg]=useState(null); // {k,pid} — кому отдать | {k,t} — чьи добавить
+ const ppl=fcPeople(d);
+ if(!Object.keys(S.sh).length)return html`<section className="panel rounded-2xl p-6 mt-5 text-center text-[#9fb0cc]"><h2 className="text-[22px] font-semibold text-white">${mLabel(S.month)}: смен ещё нет</h2><p className="mt-1">Сначала заполните график.</p></section>`;
+ if(!ppl.length)return html`<section className="panel rounded-2xl p-6 mt-5 text-center text-[#9fb0cc]"><h2 className="text-[22px] font-semibold text-white">${dLabel(d)}</h2><p className="mt-1">В графике на этот день нет первого касания.</p></section>`;
+ const freeAll=fcFreeDay(d);
+ const autoAll=()=>{snapUndo('распределение '+d);const n=fcAuto(d,'am')+fcAuto(d,'pm');toast(n?`Распределено: ${n}`:'Распределять некого');emit()};
+ const clear=()=>{snapUndo('очистка '+d);const r=line(d);if(r.cv){delete r.cv;S.line[d]=r;saveLine(d)}toast('Распределение на день очищено');emit()};
+ const pick=k=>p=>setDlg({k,pid:p.id});const add=k=>t=>setDlg({k,t:t.id});
+ let modal=null;
+ if(dlg){const k=dlg.k,m=fcMap(d,k);
+  if(dlg.pid){const p=P(dlg.pid);modal=html`<${Modal} title=${'Кто берёт лиды: '+short(p.n)} sub=${FC[k].t+' · '+dLabel(d)} close=${()=>setDlg(null)}>
+   <div className="grid gap-1.5">${fcTakers(d,k).map(t=>{const on=m[p.id]===t.id,n=Object.values(m).filter(x=>x===t.id).length;
+    return html`<button key=${t.id} onClick=${()=>{fcSet(d,k,p.id,t.id);setDlg(null)}} className=${'flex items-center gap-3 min-h-[52px] px-3 rounded-xl text-left ring-1 transition-colors '+(on?'bg-[#00A3FF]/20 ring-sky-400/60':'solid hover:ring-sky-400/50')}>
+     <${Person} p=${t} d=${d} size=${32}/><span className="flex-1 min-w-0 truncate text-white">${t.n}</span><span className="mono text-[12.5px] text-[#9fb0cc]">берёт ${n}</span>${on?html`<${Ic} n="Check" s=${18} c="text-sky-300"/>`:null}</button>`})}
+    ${m[p.id]?html`<button onClick=${()=>{fcSet(d,k,p.id,'');setDlg(null)}} className="mt-1 min-h-[44px] rounded-xl text-[14px] text-rose-200 ring-1 ring-rose-400/30 hover:bg-rose-400/10">Убрать, пусть никто не берёт</button>`:null}</div></${Modal}>`}
+  else{const t=P(dlg.t);modal=html`<${Modal} title=${'Чьи лиды берёт '+short(t.n)} sub=${FC[k].t+' · '+dLabel(d)+' · отметьте нужных'} close=${()=>setDlg(null)}>
+   <div className="grid gap-1.5">${fcAway(d,k).map(p=>{const on=m[p.id]===t.id,other=m[p.id]&&!on?P(m[p.id]):null;
+    return html`<button key=${p.id} onClick=${()=>fcSet(d,k,p.id,on?'':t.id)} aria-pressed=${on} className=${'flex items-center gap-3 min-h-[52px] px-3 rounded-xl text-left ring-1 transition-colors '+(on?'bg-[#00A3FF]/20 ring-sky-400/60':'solid hover:ring-sky-400/50')}>
+     <span className=${'grid place-items-center w-5 h-5 rounded-md ring-1 '+(on?'bg-[#00A3FF] ring-sky-300 text-white':'ring-sky-400/40')}>${on?html`<${Ic} n="Check" s=${14}/>`:null}</span>
+     <${Person} p=${p} d=${d} size=${30}/><span className="flex-1 min-w-0"><span className="block truncate text-white">${p.n}</span><span className="block text-[12px] text-[#8A9AB5]">${AWAY[code(p.id,d)]||code(p.id,d)}${other?' · сейчас у '+short(other.n):''}</span></span></button>`})}
+    <button onClick=${()=>setDlg(null)} className="mt-2 min-h-[46px] rounded-xl font-semibold text-white bg-[#00A3FF] glow">Готово</button></div></${Modal}>`}}
+ const parts=mob?[part]:['am','pm'];
+ return html`<div className="mt-4">
+  <div className="panel rounded-2xl px-4 py-3.5 sm:px-5 flex flex-wrap items-center gap-3">
+   <div className="min-w-0 flex-1"><div className="text-[13px] text-[#9fb0cc]">Первое касание · кто чьи лиды берёт</div>
+    <div className="text-[19px] sm:text-[21px] font-semibold text-white first-letter:uppercase">${dLabel(d)}</div></div>
+   <span className=${'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium ring-1 '+(freeAll?'bg-amber-400/15 text-amber-100 ring-amber-300/45':'bg-emerald-400/12 text-emerald-100 ring-emerald-300/40')}>
+    <${Ic} n=${freeAll?'TriangleAlert':'CircleCheck'} s=${15}/>${freeAll?`Без присмотра: ${freeAll}`:'Все лиды разобраны'}</span>
+   ${ed?html`<div className="flex gap-2">
+    <button onClick=${autoAll} disabled=${!freeAll} className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl text-[14px] font-semibold text-white bg-[#00A3FF] glow disabled:opacity-40 disabled:shadow-none"><${Ic} n="Sparkles" s=${16}/>Распределить день</button>
+    <button onClick=${clear} title="Очистить распределение на этот день" className="grid place-items-center w-10 h-10 rounded-xl text-[#9fb0cc] ring-1 ring-sky-400/25 hover:text-white hover:ring-sky-400/60"><${Ic} n="Eraser" s=${17}/></button></div>`:null}
+  </div>
+  ${mob?html`<div role="tablist" className="glass grid grid-cols-2 gap-1 p-1 rounded-2xl mt-3">${['am','pm'].map(k=>{const n=fcFree(d,k).length;return html`<button key=${k} role="tab" aria-selected=${part===k} onClick=${()=>setPart(k)} className=${'relative inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl text-[15px] font-semibold transition-all '+(part===k?'bg-[#00A3FF] text-white glow':'text-[#9fb0cc]')}><${Ic} n=${FC[k].ic} s=${17}/>${FC[k].t}${n?html`<span className="mono text-[11px] px-1.5 rounded-full bg-amber-400 text-slate-950">${n}</span>`:null}</button>`})}</div>`:null}
+  <div className="grid md:grid-cols-2 gap-4 mt-3 sm:mt-4">${parts.map(k=>html`<${CoverPart} key=${k} d=${d} k=${k} ed=${ed} onPick=${pick(k)} onAdd=${add(k)}/>`)}</div>
+  ${ed?html`<p className="mt-3 text-[13px] text-[#8A9AB5] hidden md:block">Перетащите человека на того, кто будет брать его лиды, или нажмите на него и выберите. Каждый может брать лиды нескольких человек.</p>`:null}
+  ${modal}
+ </div>`;
+}
+const TABS=[['hl','Headset','Линия'],['fc','ArrowLeftRight','1 касание'],['ws','Table2','График'],['tm','Users','Команда']];
 function BottomNav({tab,setTab}){
  return html`<${Portal}><nav role="tablist" aria-label="Разделы" className="md:hidden fixed inset-x-0 bottom-0 z-40 panel border-x-0 border-b-0 rounded-t-2xl pb-safe pt-1.5 px-2">
-  <div className="grid grid-cols-3 gap-1">${TABS.map(([k,ic,t])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>{if(tab!==k)setTab(k);scrollTo({top:0,behavior:RM?'auto':'smooth'})}}
+  <div className="grid grid-cols-4 gap-1">${TABS.map(([k,ic,t])=>html`<button key=${k} role="tab" aria-selected=${tab===k} onClick=${()=>{if(tab!==k)setTab(k);scrollTo({top:0,behavior:RM?'auto':'smooth'})}}
    className=${'flex flex-col items-center justify-center gap-1 min-h-[60px] rounded-xl text-[12.5px] font-semibold transition-colors '+(tab===k?'text-white':'text-[#9fb0cc] active:bg-sky-400/10')}>
    <span className=${'grid place-items-center w-14 h-8 rounded-full transition-all duration-200 '+(tab===k?'bg-[#00A3FF] glow':'')}><${Ic} n=${ic} s=${20}/></span>${t}</button>`)}</div>
  </nav></${Portal}>`;
@@ -1135,6 +1255,7 @@ function App(){
    <div className="flex flex-wrap items-center gap-3 mt-6">
     <nav role="tablist" className="glass hidden md:inline-flex gap-1 p-1 rounded-2xl">
      <${Tab} k="hl" icon="Headset">Линия</${Tab}>
+     <${Tab} k="fc" icon="ArrowLeftRight">Первое касание</${Tab}>
      <${Tab} k="ws" icon="Table2">График</${Tab}>
      <${Tab} k="tm" icon="Users">Команда</${Tab}>
     </nav>
@@ -1142,7 +1263,7 @@ function App(){
    </div>
   </header>
   <main key=${tab} className="anim-tab">
-   ${tab==='hl'?html`<div className="mt-5"><${Days} sel=${d} setSel=${setSel}/></div><${Hotline} sel=${d}/>`:tab==='ws'?html`<${Work}/>`:html`<${Team}/>`}
+   ${tab==='hl'?html`<div className="mt-5"><${Days} sel=${d} setSel=${setSel}/></div><${Hotline} sel=${d}/>`:tab==='fc'?html`<div className="mt-5"><${Days} sel=${d} setSel=${setSel} mark=${fcFreeDay} markT="без присмотра"/></div><${Cover} sel=${d}/>`:tab==='ws'?html`<${Work}/>`:html`<${Team}/>`}
   </main>
   <${BottomNav} tab=${tab} setTab=${setTab}/>
   ${st.card?html`<${PersonCard} key=${st.card}/>`:null}
