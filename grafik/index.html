@@ -15,6 +15,8 @@
 /* в слоях: утилиты Tailwind (min-w-*, border-*) должны перебивать базу */
 @layer base{*{box-sizing:border-box;min-width:0}}
 html,body{background:var(--bg);color:var(--ink)}
+/* страница никогда не шире экрана: иначе телефон уменьшает её и нижнее меню уезжает */
+html{overflow-x:hidden;overflow-x:clip}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 @layer components{
@@ -663,9 +665,9 @@ function Work(){
      <button onClick=${()=>openPerson(p.id)} title=${p.n+' — сводка и подсветка'} className="block text-left max-w-[118px] md:max-w-none">
       <span className="flex items-center gap-1 text-[14px] text-white"><span className="truncate hover:underline decoration-sky-400/70 underline-offset-2">${mob?short(p.n):p.n}</span>${onLine(p)?null:mob?html`<i className="shrink-0 w-1.5 h-1.5 rounded-full bg-amber-300" title="не на линии"></i>`:html`<span className="text-[11px] text-amber-200">· не на линии</span>`}</span>
       <span className="hidden md:block text-[11px] text-[#9fb0cc]">${p.g}</span></button></td>
-    ${vis.map(d=>{const c=s[d]||'';const lh=me?hoursOf(p.id,d).length:0;return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/12':'')}>
-     <button data-cell data-pid=${p.id} data-d=${d} disabled=${!st.canEdit} onPointerDown=${e=>down(e,p,d)} onClick=${e=>click(e,p,d)} title=${`${p.n}, ${d}.${mm}: ${CODE[c]?CODE[c][0]:c}`+(lh?` · на линии ${lh} ч`:'')}
-      className=${'relative w-full min-w-[40px] md:min-w-[42px] h-[36px] rounded-md ring-1 text-[13px] font-bold select-none transition-transform duration-150 '+(CODE[c]||CODE[''])[1]+(brush?' touch-none':'')+(st.canEdit?' md:hover:scale-110 hover:z-10 cursor-pointer':' cursor-default')+(me?' outline outline-2 outline-offset-1 outline-[#38BDF8]':'')+(isFl(p.id+':'+d)?' anim-pop':'')}>${c||'·'}${lh?html`<span className="absolute -top-1.5 -right-1 mono text-[9.5px] font-semibold leading-none px-[3px] py-[2px] rounded bg-[#38BDF8] text-slate-950">${lh}</span>`:null}</button></td>`})}
+    ${vis.map(d=>{const c=s[d]||'';const lh=me?hoursOf(p.id,d).length:0;const gap=!c&&!isPast(d)&&filledDay(d);return html`<td key=${d} className=${'p-[3px] border-b border-sky-400/10 '+(isToday(d)?'bg-[#00A3FF]/12':'')}>
+     <button data-cell data-pid=${p.id} data-d=${d} disabled=${!st.canEdit} onPointerDown=${e=>down(e,p,d)} onClick=${e=>click(e,p,d)} title=${gap?`${p.n}, ${d}.${mm}: смена не проставлена`:`${p.n}, ${d}.${mm}: ${CODE[c]?CODE[c][0]:c}`+(lh?` · на линии ${lh} ч`:'')}
+      className=${'relative w-full min-w-[40px] md:min-w-[42px] h-[36px] rounded-md ring-1 text-[13px] font-bold select-none transition-transform duration-150 '+(gap?'bg-amber-400/10 ring-amber-300/70 text-amber-200 ring-dashed':(CODE[c]||CODE[''])[1])+(brush?' touch-none':'')+(st.canEdit?' md:hover:scale-110 hover:z-10 cursor-pointer':' cursor-default')+(me?' outline outline-2 outline-offset-1 outline-[#38BDF8]':'')+(isFl(p.id+':'+d)?' anim-pop':'')}>${c||(gap?'?':'·')}${lh?html`<span className="absolute -top-1.5 -right-1 mono text-[9.5px] font-semibold leading-none px-[3px] py-[2px] rounded bg-[#38BDF8] text-slate-950">${lh}</span>`:null}</button></td>`})}
     <td className="mono text-center text-[13px] text-slate-200 border-b border-sky-400/10 px-2">${sm}</td>
     <td className="mono text-center text-[13px] text-slate-200 border-b border-sky-400/10 px-2">${nn}</td>
     <td className="mono text-center text-[13px] font-semibold text-sky-200 border-b border-sky-400/10 px-2">${t[p.id]??0}</td>
@@ -685,7 +687,8 @@ function Work(){
   </div></${Portal}>`):null;
  return html`<section className="panel rounded-2xl p-3.5 sm:p-6 mt-5">
   <div className="flex flex-wrap items-end justify-between gap-3">
-   <div>${label('Table2','Смены')}<h2 className="text-[24px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2></div>
+   <div>${label('Table2','Смены')}<h2 className="text-[24px] sm:text-[30px] font-semibold tracking-tight text-white">График работы · ${mLabel(S.month)}</h2>
+    <${SchedCheck}/></div>
    <div className="flex flex-wrap gap-2">${hiddenN&&S.month===TODAY_M?html`<button onClick=${()=>setPast(!past)} className=${btn+' glass text-[14px] text-sky-200 hover:text-white min-h-[44px]'}><${Ic} n=${past?'ChevronLeft':'History'} s=${16}/>${past?'Скрыть прошедшие дни':`Показать прошедшие дни (${hiddenN})`}</button>`:null}${st.canEdit?html`<button onClick=${()=>setTpl(true)} className=${btn+' glass text-[14px] text-sky-100 hover:text-white min-h-[44px]'}><${Ic} n="CalendarRange" s=${16}/>Заполнить шаблоном</button><${Recalc}/>`:null}<${XlBtn} run=${exportWork}/></div>
   </div>
   ${st.canEdit?html`<div className="flex flex-wrap items-center gap-1.5 mt-4">
@@ -1100,9 +1103,12 @@ function LiveBadge(){
 const FC={
  am:{t:'Утро',sub:'смена 8:00–17:00',hint:'берут лиды тех, кого нет утром',ic:'Sunrise',take:['У','ПД'],dot:'bg-sky-300',tile:'bg-sky-400/15 text-sky-200 ring-sky-300/35'},
  pm:{t:'Вечер',sub:'смена 13:00–22:00',hint:'берут лиды тех, кого нет вечером',ic:'Sunset',take:['В','ПД'],dot:'bg-indigo-300',tile:'bg-indigo-400/20 text-indigo-100 ring-indigo-300/40'}};
-const AWAY={'У':'утро','В':'вечер','Н':'ночь','Отсып':'отсып','-':'выходной','Адм':'адм','Отс':'отпуск'};
+const AWAY={'У':'утро','В':'вечер','Н':'ночь','Отсып':'отсып','-':'выходной','Адм':'адм','Отс':'отпуск','':'смены нет в графике'};
 const is1=p=>teamOf(p)?.touch==='1к';
-const fcPeople=d=>roster().filter(p=>is1(p)&&code(p.id,d)&&code(p.id,d)!=='Р');
+// день считается заполненным, если хоть у кого-то стоит смена; пустая клетка в таком дне — человека нет
+const filledDay=d=>roster().some(p=>code(p.id,d));
+const fcPeople=d=>filledDay(d)?roster().filter(p=>is1(p)&&code(p.id,d)!=='Р'):[];
+const fcGaps=d=>fcPeople(d).filter(p=>!code(p.id,d));
 const fcTakers=(d,k)=>fcPeople(d).filter(p=>FC[k].take.includes(code(p.id,d)));
 const fcAway=(d,k)=>fcPeople(d).filter(p=>!FC[k].take.includes(code(p.id,d)));
 const cvOf=(d,k)=>{const r=S.line[d];return(r&&r.cv&&r.cv[k])||{}};
@@ -1197,11 +1203,30 @@ function Cover({sel}){
     <button onClick=${clear} title="Очистить распределение на этот день" className="grid place-items-center w-10 h-10 rounded-xl text-[#9fb0cc] ring-1 ring-sky-400/25 hover:text-white hover:ring-sky-400/60"><${Ic} n="Eraser" s=${17}/></button></div>`:null}
   </div>
   ${mob?html`<div role="tablist" className="glass grid grid-cols-2 gap-1 p-1 rounded-2xl mt-3">${['am','pm'].map(k=>{const n=fcFree(d,k).length;return html`<button key=${k} role="tab" aria-selected=${part===k} onClick=${()=>setPart(k)} className=${'relative inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl text-[15px] font-semibold transition-all '+(part===k?'bg-[#00A3FF] text-white glow':'text-[#9fb0cc]')}><${Ic} n=${FC[k].ic} s=${17}/>${FC[k].t}${n?html`<span className="mono text-[11px] px-1.5 rounded-full bg-amber-400 text-slate-950">${n}</span>`:null}</button>`})}</div>`:null}
+  ${fcGaps(d).length?html`<div role="alert" className="mt-3 flex items-start gap-2.5 rounded-2xl px-4 py-3 text-[14px] text-amber-50 bg-amber-400/12 ring-1 ring-amber-300/45"><${Ic} n="TriangleAlert" s=${18} c="shrink-0 mt-0.5 text-amber-300"/><span>В графике не проставлена смена: <b>${fcGaps(d).map(p=>short(p.n)).join(', ')}</b>. Считаю, что их нет весь день, их лиды кому-то нужно отдать. Если человек работает, поставьте смену во вкладке «График».</span></div>`:null}
   <div className="grid md:grid-cols-2 gap-4 mt-3 sm:mt-4">${parts.map(k=>html`<${CoverPart} key=${k} d=${d} k=${k} ed=${ed} onPick=${pick(k)} onAdd=${add(k)}/>`)}</div>
   ${ed?html`<p className="mt-3 text-[13px] text-[#8A9AB5] hidden md:block">Перетащите человека на того, кто будет брать его лиды, или нажмите на него и выберите. Каждый может брать лиды нескольких человек.</p>`:null}
   ${modal}
  </div>`;
 }
+
+// ================= проверка графика по правилам отдела =================
+function schedProblems(){const out=[],ds=days(),mm=pad(ym(S.month)[1]),R=roster(),dl=d=>d+'.'+mm;
+ for(const d of ds){if(isPast(d)||!filledDay(d))continue;
+  R.filter(p=>!code(p.id,d)).forEach(p=>out.push({d,t:`${short(p.n)}: на ${dl(d)} не проставлена смена`}));
+  if(!R.some(p=>code(p.id,d)==='Н'))out.push({d,t:`${dl(d)}: нет ночного дежурного`});
+  for(const k of ['am','pm'])if(!fcTakers(d,k).length&&fcAway(d,k).length)out.push({d,t:`${dl(d)}: ${k==='am'?'утром':'вечером'} из 1 касания на смене никого`});}
+ for(const p of R){const s=S.sh[p.id]||{};let run=0;
+  for(const d of ds){const c=s[d]||'';
+   if(['У','В','ПД','Н','Р'].includes(c)){run++;if(run===7&&!isPast(d))out.push({d,t:`${short(p.n)}: больше 6 рабочих дней подряд (по ${dl(d)})`})}else run=0;
+   const nx=s[d+1]||'';if(c==='Н'&&d<ds.length&&nx&&nx!=='Отсып'&&!isPast(d))out.push({d,t:`${short(p.n)}: после ночи ${dl(d)} стоит «${nx}», а не отсыпной`});}}
+ return out.sort((a,b)=>a.d-b.d)}
+function SchedCheck(){const [open,setOpen]=useState(false);const pr=schedProblems();
+ if(!pr.length)return days().some(d=>!isPast(d)&&filledDay(d))?html`<div className="mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] text-emerald-100 bg-emerald-400/10 ring-1 ring-emerald-300/40"><${Ic} n="CircleCheck" s=${15}/>График проверен: проблем нет</div>`:null;
+ return html`<div className="mt-2">
+  <button onClick=${()=>setOpen(!open)} aria-expanded=${open} className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 min-h-[36px] text-[13px] font-medium text-amber-50 bg-amber-400/12 ring-1 ring-amber-300/45 hover:bg-amber-400/20"><${Ic} n="TriangleAlert" s=${15}/>Проблемы в графике: ${pr.length}<${Ic} n=${open?'ChevronUp':'ChevronDown'} s=${15}/></button>
+  ${open?html`<ul className="mt-2 grid gap-1 text-[13.5px] text-amber-50/95 max-w-[640px] anim-pop">${pr.map((x,i)=>html`<li key=${i} className="flex gap-2"><span className="text-amber-300">•</span>${x.t}</li>`)}</ul>`:null}
+ </div>`}
 const TABS=[['hl','Headset','Линия'],['fc','ArrowLeftRight','1 касание'],['ws','Table2','График'],['tm','Users','Команда']];
 function BottomNav({tab,setTab}){
  return html`<${Portal}><nav role="tablist" aria-label="Разделы" className="md:hidden fixed inset-x-0 bottom-0 z-40 panel border-x-0 border-b-0 rounded-t-2xl pb-safe pt-1.5 px-2">
